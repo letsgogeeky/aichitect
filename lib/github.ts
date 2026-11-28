@@ -61,6 +61,9 @@ export async function fetchToolGitHubData(githubUrl: string): Promise<GitHubFetc
   const headers: HeadersInit = {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
+    // GitHub rejects API requests without a User-Agent (403). Node's fetch adds
+    // one; Workers' fetch doesn't, so every request failed in production.
+    "User-Agent": "AIchitect/1.0 (+https://aichitect.dev)",
     ...(process.env.GITHUB_TOKEN && {
       Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
     }),
