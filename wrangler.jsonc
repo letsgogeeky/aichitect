@@ -35,7 +35,7 @@
     {
       "binding": "DB",
       "database_name": "aichitect",
-      "database_id": "PENDING_D1_CREATE",
+      "database_id": "2f5f0aed-2860-4d03-99ff-3db807ecfa57",
       "migrations_dir": "drizzle",
     },
   ],
