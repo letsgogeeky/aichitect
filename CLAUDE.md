@@ -83,7 +83,8 @@ The exception: once we have production data that can't be migrated cheaply, or a
 
 ```
 app/
-  page.tsx                          → landing page (hero, view cards, OSS banner, footer)
+  page.tsx                          → landing page: search-first hero, intent grid, stacks by cluster, catalog changes, categories (static JSON only)
+  _landing/                         → landing sections (HeroSearch is the only client component); data selection lives in lib/landing.ts
   layout.tsx                        → root metadata (OG, JSON-LD, robots, favicon)
   opengraph-image.tsx               → root OG image (1200×630)
   error.tsx                         → root error boundary
@@ -192,6 +193,7 @@ lib/
   metadata.ts           → per-route metadata helpers
   format.ts             → shared formatting utilities
   parseStack.ts         → URL ?s= param ↔ tool id array
+  landing.ts            → landing-page search index/ranking, latest additions, popular comparisons
   data/
     tools.ts · stacks.ts · relationships.ts · slots.ts · counts.ts
 scripts/
