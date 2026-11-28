@@ -224,7 +224,7 @@
   {
     "id": "no-code-ai",
     "name": "No-Code AI Automation Stack",
-    "description": "Full AI workflow automation without writing code. n8n handles event triggers and system connections; Flowise builds the LLM reasoning chains that run inside those workflows.",
+    "description": "Full AI workflow automation without writing code. n8n handles event triggers and system connections; Dify builds the LLM reasoning chains that run inside those workflows.",
     "target": "Non-technical teams, operators, and PMs who need AI workflows without an engineering bottleneck",
     "cluster": "build",
     "mission": "Your ops team needs to automate lead enrichment, document summarization, and Slack alerts using AI — and the engineering queue is 6 weeks long.",
@@ -240,10 +240,6 @@
       {
         "tool": "cursor",
         "reason": "IDE with AI assistance still requires writing code"
-      },
-      {
-        "tool": "dify",
-        "reason": "Dify competes directly with Flowise for the visual LLM-builder role — pick one platform, not both."
       }
     ],
     "kill_conditions": [
@@ -253,24 +249,24 @@
     ],
     "graduates_to": "indie-hacker",
     "tags": ["no-code", "automation", "non-technical"],
-    "why": "n8n owns the 'when and what' — it watches for events (new lead, form submission, scheduled job) and decides what data flows downstream. Flowise owns the 'how the AI reasons' — it takes that payload, runs it through a visual LLM chain, and returns a structured result. n8n then routes the result onward: Slack alert, CRM update, email reply. The two tools have opposite design philosophies — n8n is about connections between systems, Flowise is about reasoning inside an LLM call — and together they cover the full automation loop. Langfuse captures every model call Flowise makes, so you can see where quality degrades before your ops team notices.",
+    "why": "n8n owns the 'when and what' — it watches for events (new lead, form submission, scheduled job) and decides what data flows downstream. Dify owns the 'how the AI reasons' — it takes that payload, runs it through a visual LLM chain, and returns a structured result. n8n then routes the result onward: Slack alert, CRM update, email reply. The two tools have opposite design philosophies — n8n is about connections between systems, Dify is about reasoning inside an LLM call — and together they cover the full automation loop. Langfuse captures every model call Dify makes, so you can see where quality degrades before your ops team notices.",
     "tradeoffs": "Visual builders hit a ceiling fast. Complex branching logic, custom data transforms, and stateful multi-step agents require code eventually. Vendor lock-in to hosted no-code platforms can become a migration cost as complexity grows.",
     "complexity": "beginner",
     "monthly_cost": "$30–150",
-    "tools": ["n8n", "flowise", "openai-api", "langfuse"],
+    "tools": ["n8n", "dify", "openai-api", "langfuse"],
     "flow": [
       {
         "from": "n8n",
-        "to": "flowise",
+        "to": "dify",
         "label": "triggers LLM chains in"
       },
       {
-        "from": "flowise",
+        "from": "dify",
         "to": "openai-api",
         "label": "routes completions to"
       },
       {
-        "from": "flowise",
+        "from": "dify",
         "to": "langfuse",
         "label": "sends traces to"
       },
@@ -432,10 +428,6 @@
         "reason": "SDK for building AI products, not for running autonomous coding agents"
       },
       {
-        "tool": "flowise",
-        "reason": "Visual builder for workflows, not for executing code against a live repo"
-      },
-      {
         "tool": "langfuse",
         "reason": "Replaced by LangSmith here — tracing needs tighter integration with the LangGraph-based agent loop"
       }
@@ -536,10 +528,6 @@
     "mission": "Your on-call rotation spends 40% of time on toil — triaging issues, writing boilerplate fixes, reviewing PRs that follow obvious patterns. You want agents to own that loop entirely.",
     "not_in_stack": [
       {
-        "tool": "flowise",
-        "reason": "Visual workflow builder — lacks the programmatic control needed for multi-agent coordination"
-      },
-      {
         "tool": "dify",
         "reason": "App-layer platform, not suitable for CI/CD pipeline orchestration"
       },
@@ -555,7 +543,7 @@
     ],
     "graduates_to": "spec-driven-ai",
     "tags": ["multi-agent", "DevOps", "automation"],
-    "why": "Specialised agents working in parallel reduce cycle time dramatically. LangGraph coordinates the handoffs — it assigns tasks to Claude Code for implementation and Jules for async VM-based execution, keeps agents wired to the live repo state via GitHub MCP, and routes all PRs to CodeRabbit for review before any human sees them. Jules runs tasks in isolated VMs overnight and returns PRs; Claude Code handles interactive or complex tasks that need reasoning mid-run. LangSmith traces the full multi-agent execution graph so you can diagnose exactly where a failure occurred.",
+    "why": "Specialised agents working in parallel reduce cycle time dramatically. LangGraph coordinates the handoffs — it assigns tasks to Claude Code for implementation and GitHub Copilot Coding Agent for async VM-based execution, keeps agents wired to the live repo state via GitHub MCP, and routes all PRs to CodeRabbit for review before any human sees them. GitHub Copilot Coding Agent runs tasks in isolated VMs overnight and returns PRs; Claude Code handles interactive or complex tasks that need reasoning mid-run. LangSmith traces the full multi-agent execution graph so you can diagnose exactly where a failure occurred.",
     "tradeoffs": "Multi-agent coordination adds latency and token cost. Clear agent boundaries are required to prevent conflicts. Debugging inter-agent failures mid-run is non-trivial and requires good tracing from day one.",
     "complexity": "advanced",
     "monthly_cost": "$200–2,000/mo",
@@ -565,7 +553,7 @@
       "claude-code",
       "devin",
       "github-mcp",
-      "jules",
+      "github-copilot-coding-agent",
       "coderabbit",
       "langsmith"
     ],
@@ -577,7 +565,7 @@
       },
       {
         "from": "langgraph",
-        "to": "jules",
+        "to": "github-copilot-coding-agent",
         "label": "queues async work to"
       },
       {
@@ -596,7 +584,7 @@
         "label": "reads repo via"
       },
       {
-        "from": "jules",
+        "from": "github-copilot-coding-agent",
         "to": "coderabbit",
         "label": "PRs reviewed by"
       },
@@ -634,10 +622,6 @@
       {
         "tool": "llamaindex",
         "reason": "RAG pipeline framework; the data source here is live web pages, not a document corpus"
-      },
-      {
-        "tool": "flowise",
-        "reason": "Visual builder doesn't expose the low-level browser control this stack requires"
       },
       {
         "tool": "browser-use",
@@ -788,10 +772,6 @@
       {
         "tool": "cursor",
         "reason": "IDE assistant doesn't integrate with scheduled pipeline orchestration"
-      },
-      {
-        "tool": "flowise",
-        "reason": "Visual builder lacks the data transformation depth this pipeline requires"
       }
     ],
     "kill_conditions": [
@@ -982,10 +962,6 @@
       {
         "tool": "v0",
         "reason": "Spec-driven flows assume code-first specs, not design-first prompts"
-      },
-      {
-        "tool": "flowise",
-        "reason": "Visual workflow tools fight the spec-as-source-of-truth discipline"
       },
       {
         "tool": "langfuse",
@@ -1244,10 +1220,6 @@
     "cluster": "understand",
     "mission": "Your company has 200k internal documents. Support agents spend half their day finding answers that are definitely written down somewhere. That institutional knowledge needs to be instantly queryable.",
     "not_in_stack": [
-      {
-        "tool": "flowise",
-        "reason": "Visual builder lacks the programmatic control needed for production RAG eval and routing logic"
-      },
       {
         "tool": "chroma",
         "reason": "In-process DB not suitable for multi-tenant production workloads with SLA requirements"
@@ -1624,14 +1596,14 @@
       "Regulatory environment restricts training on customer data"
     ],
     "tags": ["fine-tuning", "training", "custom model", "ML"],
-    "why": "2026 fine-tuning has shifted from a prompting-hit-a-ceiling story to a distillation story: train a small student model on a frontier teacher for cost. Unsloth (~2x faster LoRA) and Axolotl (recipe-broad YAML configuration) are the day-to-day workhorses. Predibase is the managed path with synthetic data generation and reinforcement fine-tuning built in. HuggingFace + TRL is the from-scratch alternative for teams who want full control. Weights and Biases tracks runs; vLLM serves the result; Replicate hosts it.",
+    "why": "2026 fine-tuning has shifted from a prompting-hit-a-ceiling story to a distillation story: train a small student model on a frontier teacher for cost. Unsloth (~2x faster LoRA) and Axolotl (recipe-broad YAML configuration) are the day-to-day workhorses. Tinker is the managed path: Thinking Machines runs the training loop (LoRA, full fine-tunes and RL) on open-weight models while you keep control of the data and the loss. HuggingFace + TRL is the from-scratch alternative for teams who want full control. Weights and Biases tracks runs; vLLM serves the result; Replicate hosts it.",
     "tradeoffs": "Fine-tuning is no longer the default upgrade path; distillation is. Most teams should evaluate prompting and RAG first before fine-tuning. Synthetic data is now table stakes for any fine-tune; quality of the teacher model drives quality of the student. RFT (reinforcement fine-tuning) adds another lever but with significant additional ops complexity.",
     "complexity": "advanced",
     "monthly_cost": "$500–5000",
     "tools": [
       "unsloth",
       "axolotl",
-      "predibase",
+      "tinker",
       "huggingface",
       "trl",
       "weights-biases",
@@ -1749,10 +1721,6 @@
     "cluster": "understand",
     "mission": "Your analyst team spends 3 days per week reading papers, news, and reports to write a single 10-page synthesis document. The reading is tractable. The connecting-the-dots is where the value is.",
     "not_in_stack": [
-      {
-        "tool": "flowise",
-        "reason": "Visual workflow builder — research synthesis requires programmatic multi-source retrieval strategies"
-      },
       {
         "tool": "vercel-ai-sdk",
         "reason": "Frontend streaming SDK — synthesis pipelines run as background jobs, not interactive web requests"
@@ -2077,7 +2045,7 @@
   {
     "id": "async-coding-team",
     "name": "Async AI Coding Team",
-    "description": "A hybrid coding workflow where Jules handles the async ticket queue overnight, Claude Code manages interactive sessions, and Windsurf keeps every engineer in flow state throughout the day.",
+    "description": "A hybrid coding workflow where GitHub Copilot Coding Agent handles the async ticket queue overnight, Claude Code manages interactive sessions, and Windsurf keeps every engineer in flow state throughout the day.",
     "target": "Engineering teams with well-specified backlogs who want AI completing the deterministic half of their tickets",
     "cluster": "automate",
     "mission": "You have 4 engineers and 80 backlog tickets. Half are well-specified and repetitive. You want AI completing those overnight so engineers wake up to closed tickets, not a blank editor and a full queue.",
@@ -2088,7 +2056,7 @@
       },
       {
         "tool": "openhands",
-        "reason": "OSS self-host is great but the async-team pattern leans on managed platforms (Devin, Factory, Jules) for backlog throughput."
+        "reason": "OSS self-host is great but the async-team pattern leans on managed platforms (Devin, Factory, GitHub Copilot Coding Agent) for backlog throughput."
       },
       {
         "tool": "langgraph",
@@ -2102,8 +2070,8 @@
     ],
     "graduates_to": "multi-agent-devops",
     "tags": ["async", "coding agents", "team workflow", "autonomous"],
-    "why": "The 2026 async coding team runs a fleet of background agents (Devin, Factory, Jules) against a deep ticket backlog while Cursor + Claude Code + Codex CLI handle the human-in-the-loop work during the day. CodeRabbit reviews every PR before a human sees it; LangSmith traces the entire fleet so cost and failure modes stay visible. The model assumes high-quality specs upstream — without them, parallel agents amplify ambiguity.",
-    "tradeoffs": "Jules requires well-specified tickets to succeed — vague acceptance criteria produce vague PRs that need significant rework. CodeRabbit review creates a bottleneck at high PR volume if humans don't stay current on the queue. Running Jules + Claude Code + Windsurf simultaneously on a large repo creates significant monthly token costs that scale with team size. Agent failures mid-run need human intervention and can block async queue throughput.",
+    "why": "The 2026 async coding team runs a fleet of background agents (Devin, Factory, GitHub Copilot Coding Agent) against a deep ticket backlog while Cursor + Claude Code + Codex CLI handle the human-in-the-loop work during the day. CodeRabbit reviews every PR before a human sees it; LangSmith traces the entire fleet so cost and failure modes stay visible. The model assumes high-quality specs upstream — without them, parallel agents amplify ambiguity.",
+    "tradeoffs": "GitHub Copilot Coding Agent requires well-specified tickets to succeed — vague acceptance criteria produce vague PRs that need significant rework. CodeRabbit review creates a bottleneck at high PR volume if humans don't stay current on the queue. Running GitHub Copilot Coding Agent + Claude Code + Windsurf simultaneously on a large repo creates significant monthly token costs that scale with team size. Agent failures mid-run need human intervention and can block async queue throughput.",
     "complexity": "intermediate",
     "monthly_cost": "$500–2,000/dev/mo",
     "tools": [
@@ -2112,7 +2080,7 @@
       "codex-cli",
       "devin",
       "factory-ai",
-      "jules",
+      "github-copilot-coding-agent",
       "github-mcp",
       "coderabbit",
       "langsmith"
@@ -2139,7 +2107,7 @@
         "label": "runs unattended against"
       },
       {
-        "from": "jules",
+        "from": "github-copilot-coding-agent",
         "to": "github-mcp",
         "label": "reads + writes repo via"
       },
@@ -2149,7 +2117,7 @@
         "label": "reads repo via"
       },
       {
-        "from": "jules",
+        "from": "github-copilot-coding-agent",
         "to": "coderabbit",
         "label": "PRs reviewed by"
       },
@@ -2169,7 +2137,7 @@
         "label": "PRs reviewed by"
       },
       {
-        "from": "jules",
+        "from": "github-copilot-coding-agent",
         "to": "langsmith",
         "label": "traced by"
       },

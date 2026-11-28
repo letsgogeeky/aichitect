@@ -33,7 +33,7 @@
       "env_vars": [],
       "config_files": [".cursor/settings.json", ".cursorrules", ".cursorignore"]
     },
-    "website_url": "https://cursor.sh",
+    "website_url": "https://cursor.com",
     "github_url": null,
     "use_context": "dev-productivity",
     "cost_model": {
@@ -94,10 +94,10 @@
   },
   {
     "id": "windsurf",
-    "name": "Windsurf",
+    "name": "Devin Desktop (Windsurf)",
     "category": "coding-assistants",
-    "tagline": "Agentic AI editor — now part of Cognition (acquired July 2025)",
-    "description": "AI-native editor with Cascade agentic editing and Flows. Strong multi-file context and deep codebase understanding. Acquired by Cognition in July 2025 and now ships alongside Devin as the in-editor surface of the Cognition stack.",
+    "tagline": "Cognition's agent command center — formerly the Windsurf IDE",
+    "description": "Windsurf was rebranded to Devin Desktop on June 2, 2026. It's the same editor (Cascade, plans, settings and extensions carried over), but the default view is now an Agent Command Center for managing local and cloud Devin sessions, with the IDE one click away. Cognition acquired Windsurf in July 2025.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -121,13 +121,13 @@
       "env_vars": [],
       "config_files": [".windsurfrules"]
     },
-    "website_url": "https://windsurf.com",
+    "website_url": "https://devin.ai/desktop",
     "github_url": null,
     "use_context": "dev-productivity",
     "cost_model": {
       "cost_per_seat": 15,
-      "free_tier_limit": "25 flows/mo",
-      "pricing_url": "https://codeium.com/windsurf/pricing",
+      "free_tier_limit": "limited prompts/mo",
+      "pricing_url": "https://devin.ai/pricing",
       "type": "per_seat"
     },
     "provider": "cognition",
@@ -145,7 +145,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 50000,
+    "github_stars": 95899,
     "slot": "code-editor",
     "choose_if": [
       "You want a blazing-fast editor with low latency",
@@ -175,7 +175,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 20000,
+    "github_stars": 36587,
     "slot": "code-editor",
     "choose_if": [
       "You want open-source, self-hostable AI completions",
@@ -205,7 +205,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 23000,
+    "github_stars": 50286,
     "slot": "cli-agent",
     "choose_if": [
       "You prefer terminal-first AI coding",
@@ -219,7 +219,7 @@
       "config_files": [".aider.conf.yml", ".aider.model.settings.yml"]
     },
     "website_url": "https://aider.chat",
-    "github_url": "https://github.com/paul-gauthier/aider",
+    "github_url": "https://github.com/Aider-AI/aider",
     "use_context": "dev-productivity",
     "scope": "ai-native",
     "lifecycle_phases": ["coding"]
@@ -270,7 +270,7 @@
     "name": "Tabnine",
     "category": "coding-assistants",
     "tagline": "AI completions trained on your private codebase",
-    "description": "Enterprise-grade AI code completion trained on your organization's private codebase. Runs locally or in the cloud with strict data privacy guarantees.",
+    "description": "Acquired by Tricentis (July 30, 2026), which folded Tabnine's Enterprise Context Engine into its agentic quality-engineering platform; tabnine.com now redirects to Tricentis. Previously an enterprise AI completion tool trained on private codebases.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -304,7 +304,9 @@
       "type": "per_seat"
     },
     "scope": "ai-native",
-    "lifecycle_phases": ["coding"]
+    "lifecycle_phases": ["coding"],
+    "archived": true,
+    "prominent": false
   },
   {
     "id": "supermaven",
@@ -352,7 +354,7 @@
     "name": "Plandex",
     "category": "coding-assistants",
     "tagline": "Terminal AI coding engine for large multi-step tasks",
-    "description": "AI coding engine designed for large, complex tasks that span many files. Uses a reliable plan-then-execute approach to avoid getting stuck.",
+    "description": "Plandex Cloud shut down on November 7, 2025 and the open-source repo has seen no development since; plandex.ai no longer resolves. Self-hosted mode still works but is unmaintained.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
@@ -363,7 +365,7 @@
         }
       ]
     },
-    "github_stars": 9000,
+    "github_stars": 15930,
     "slot": "cli-agent",
     "choose_if": [
       "You need long-horizon, multi-step coding tasks",
@@ -380,20 +382,22 @@
     "github_url": "https://github.com/plandex-ai/plandex",
     "use_context": "dev-productivity",
     "scope": "ai-native",
-    "lifecycle_phases": ["coding"]
+    "lifecycle_phases": ["coding"],
+    "archived": true,
+    "prominent": false
   },
   {
     "id": "goose",
     "name": "Goose",
     "category": "coding-assistants",
-    "tagline": "Local, extensible CLI agent by Block",
-    "description": "Open-source local AI agent from Block (Square). Extensible via plugins, runs entirely local, full MCP client support.",
+    "tagline": "Open-source local agent — now an Agentic AI Foundation project",
+    "description": "General-purpose open-source agent (desktop app, CLI and API) built in Rust, with 15+ model providers and 70+ MCP extensions. Started at Block; now hosted by the Agentic AI Foundation (AAIF) at the Linux Foundation.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 10000,
+    "github_stars": 57091,
     "slot": "cli-agent",
     "choose_if": [
       "You want an open-source agentic assistant",
@@ -407,7 +411,7 @@
       "config_files": [".goose/"]
     },
     "website_url": "https://block.github.io/goose",
-    "github_url": "https://github.com/block/goose",
+    "github_url": "https://github.com/aaif-goose/goose",
     "use_context": "dev-productivity",
     "scope": "ai-native",
     "lifecycle_phases": ["coding"]
@@ -464,7 +468,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 35000,
+    "github_stars": 71970,
     "slot": "code-editor",
     "choose_if": [
       "You want an open-source Claude agent in VS Code",
@@ -554,7 +558,7 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://cognition.ai",
+    "website_url": "https://devin.ai",
     "github_url": null,
     "use_context": "dev-productivity",
     "cost_model": {
@@ -577,7 +581,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 36000,
+    "github_stars": 94494,
     "slot": "swe-agent",
     "prominent": true,
     "choose_if": [
@@ -591,8 +595,8 @@
       "env_vars": [],
       "config_files": [".openhands/"]
     },
-    "website_url": "https://docs.all-hands.dev",
-    "github_url": "https://github.com/All-Hands-AI/OpenHands",
+    "website_url": "https://openhands.dev",
+    "github_url": "https://github.com/OpenHands/OpenHands",
     "use_context": "dev-productivity",
     "scope": "ai-native",
     "lifecycle_phases": ["coding"]
@@ -608,7 +612,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 14000,
+    "github_stars": 20885,
     "slot": "swe-agent",
     "choose_if": [
       "You need a research-grade SWE agent baseline",
@@ -622,7 +626,7 @@
       "config_files": []
     },
     "website_url": "https://swe-agent.com",
-    "github_url": "https://github.com/princeton-nlp/SWE-agent",
+    "github_url": "https://github.com/SWE-agent/SWE-agent",
     "use_context": "dev-productivity",
     "scope": "ai-native",
     "lifecycle_phases": ["coding"]
@@ -638,7 +642,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 23000,
+    "github_stars": 61335,
     "slot": "agent-framework",
     "prominent": true,
     "choose_if": [
@@ -653,7 +657,7 @@
       "config_files": []
     },
     "website_url": "https://crewai.com",
-    "github_url": "https://github.com/joaomdmoura/crewAI",
+    "github_url": "https://github.com/crewAIInc/crewAI",
     "use_context": "app-infrastructure",
     "cost_model": {
       "free_tier_limit": "unlimited (self-hosted OSS)",
@@ -669,15 +673,15 @@
     "name": "AutoGen",
     "category": "agent-frameworks",
     "tagline": "Conversational multi-agent framework — superseded by Microsoft Agent Framework",
-    "description": "Microsoft research framework for building multi-agent systems through conversational patterns. Officially superseded by Microsoft Agent Framework 1.0 (April 2026), which merges AutoGen and Semantic Kernel. Large installed base remains; Microsoft publishes a migration path.",
+    "description": "In maintenance mode and archived on GitHub: Microsoft folded AutoGen and Semantic Kernel into Microsoft Agent Framework, which is the supported successor. Existing users should follow Microsoft's AutoGen → Agent Framework migration guide.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 34000,
+    "github_stars": 61966,
     "slot": "agent-framework",
-    "prominent": true,
+    "prominent": false,
     "choose_if": [
       "You want conversational multi-agent orchestration",
       "Research or Microsoft ecosystem integration matters",
@@ -698,7 +702,8 @@
     },
     "latency_p50_ms": 180,
     "scope": "ai-native",
-    "lifecycle_phases": ["orchestration"]
+    "lifecycle_phases": ["orchestration"],
+    "archived": true
   },
   {
     "id": "langgraph",
@@ -711,7 +716,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 8000,
+    "github_stars": 45536,
     "slot": "agent-framework",
     "choose_if": [
       "You need stateful, graph-based agent control flow",
@@ -751,7 +756,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 44000,
+    "github_stars": 71509,
     "slot": "agent-framework",
     "choose_if": [
       "You want agents that simulate a software company",
@@ -764,8 +769,8 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://metagpt.com",
-    "github_url": "https://github.com/geekan/MetaGPT",
+    "website_url": "https://github.com/FoundationAgents/MetaGPT",
+    "github_url": "https://github.com/FoundationAgents/MetaGPT",
     "use_context": "app-infrastructure",
     "scope": "ai-native",
     "lifecycle_phases": ["orchestration"]
@@ -781,7 +786,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 22000,
+    "github_stars": 28812,
     "slot": "agent-framework",
     "choose_if": [
       ".NET or C# is your primary language",
@@ -853,7 +858,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 31000,
+    "github_stars": 33637,
     "slot": "swe-agent",
     "choose_if": [
       "You want a local, step-by-step coding agent",
@@ -902,7 +907,7 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://v0.dev",
+    "website_url": "https://v0.app",
     "github_url": null,
     "use_context": "dev-productivity",
     "cost_model": {
@@ -1045,7 +1050,7 @@
     "name": "Uizard",
     "category": "design",
     "tagline": "Wireframes from sketches and text prompts",
-    "description": "Converts rough sketches, screenshots, or text descriptions into interactive UI wireframes. Fast prototyping without design expertise.",
+    "description": "Converts rough sketches, screenshots, or text descriptions into interactive UI wireframes. Fast prototyping without design expertise. Now part of Miro.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -1110,7 +1115,7 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://relume.io",
+    "website_url": "https://www.relume.ai",
     "github_url": null,
     "use_context": "dev-productivity",
     "cost_model": {
@@ -1273,7 +1278,7 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://stitch.withgoogle.com",
+    "website_url": "https://stitch.google.com",
     "github_url": null,
     "use_context": "dev-productivity",
     "cost_model": {
@@ -1295,7 +1300,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 93000,
+    "github_stars": 150102,
     "slot": "orchestration",
     "prominent": true,
     "choose_if": [
@@ -1340,7 +1345,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 37000,
+    "github_stars": 53044,
     "slot": "orchestration",
     "prominent": true,
     "choose_if": [
@@ -1376,7 +1381,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 18000,
+    "github_stars": 39282,
     "slot": "orchestration",
     "choose_if": [
       "You want to optimize LLM pipelines programmatically",
@@ -1389,7 +1394,7 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://dspy-docs.vercel.app",
+    "website_url": "https://dspy.ai",
     "github_url": "https://github.com/stanfordnlp/dspy",
     "use_context": "app-infrastructure",
     "cost_model": {
@@ -1405,7 +1410,7 @@
     "name": "Flowise",
     "category": "pipelines-rag",
     "tagline": "No-code visual LangChain pipeline builder",
-    "description": "Open-source drag-and-drop UI for building LangChain pipelines without code. Makes AI orchestration accessible to non-engineers.",
+    "description": "Archived: Workday (which acquired Flowise in August 2025) wound the project down — code frozen July 29, 2026, GitHub repo archived in August, core-team support ended August 31. The Apache-2.0 source remains forkable. Consider Dify or Langflow instead.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
@@ -1416,7 +1421,7 @@
         }
       ]
     },
-    "github_stars": 32000,
+    "github_stars": 55600,
     "slot": "orchestration",
     "choose_if": [
       "You want a no-code LangChain builder with a UI",
@@ -1443,7 +1448,9 @@
     },
     "latency_p50_ms": 120,
     "scope": "ai-native",
-    "lifecycle_phases": ["orchestration"]
+    "lifecycle_phases": ["orchestration"],
+    "archived": true,
+    "prominent": false
   },
   {
     "id": "dify",
@@ -1461,7 +1468,7 @@
         }
       ]
     },
-    "github_stars": 50000,
+    "github_stars": 162049,
     "slot": "orchestration",
     "prominent": true,
     "choose_if": [
@@ -1504,7 +1511,7 @@
         }
       ]
     },
-    "github_stars": 48000,
+    "github_stars": 212359,
     "slot": "orchestration",
     "prominent": true,
     "choose_if": [
@@ -1547,7 +1554,7 @@
         }
       ]
     },
-    "github_stars": 18000,
+    "github_stars": 27125,
     "slot": "orchestration",
     "choose_if": [
       "You're building search-first or RAG pipelines in Python",
@@ -1582,7 +1589,7 @@
         }
       ]
     },
-    "github_stars": 35000,
+    "github_stars": 156994,
     "slot": "orchestration",
     "choose_if": [
       "You want a visual builder for LangChain flows",
@@ -1612,7 +1619,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 8000,
+    "github_stars": 29872,
     "slot": "orchestration",
     "choose_if": [
       "You're building TypeScript-native agentic workflows",
@@ -1643,7 +1650,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 7000,
+    "github_stars": 21438,
     "slot": "orchestration",
     "choose_if": [
       "You want type-safe, structured LLM outputs in Python",
@@ -1656,7 +1663,7 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://ai.pydantic.dev",
+    "website_url": "https://pydantic.dev/docs/ai/overview/",
     "github_url": "https://github.com/pydantic/pydantic-ai",
     "use_context": "app-infrastructure",
     "latency_p50_ms": 60,
@@ -1674,7 +1681,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 12000,
+    "github_stars": 30576,
     "slot": "orchestration",
     "choose_if": [
       "You want Hugging Face's lightweight agent framework",
@@ -1705,7 +1712,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 18000,
+    "github_stars": 43328,
     "slot": "orchestration",
     "choose_if": [
       "You want a fast, multi-modal agentic framework",
@@ -1836,7 +1843,7 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://graphite.dev",
+    "website_url": "https://graphite.com",
     "github_url": null,
     "use_context": "dev-productivity",
     "cost_model": {
@@ -2176,7 +2183,7 @@
     "name": "Kraftful",
     "category": "product-mgmt",
     "tagline": "AI analysis of user feedback and feature requests",
-    "description": "Synthesizes user feedback from interviews, reviews, and support tickets into structured product insights. Replaces manual qualitative analysis.",
+    "description": "Acquired by Amplitude (July 2025); the standalone product shut down and is now Amplitude's Voice of Customer feature. Previously an AI feedback-synthesis tool for product teams.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -2209,7 +2216,9 @@
       "type": "flat"
     },
     "scope": "ai-native",
-    "lifecycle_phases": ["requirements"]
+    "lifecycle_phases": ["requirements"],
+    "archived": true,
+    "prominent": false
   },
   {
     "id": "litellm",
@@ -2227,7 +2236,7 @@
         }
       ]
     },
-    "github_stars": 16000,
+    "github_stars": 64070,
     "slot": "model-router",
     "prominent": true,
     "choose_if": [
@@ -2257,7 +2266,7 @@
     "name": "OpenRouter",
     "category": "llm-infra",
     "tagline": "Unified API routing to 200+ LLMs",
-    "description": "Routes requests to 200+ LLMs through one API. Handles fallbacks, cost optimization, and model discovery. Pay per token.",
+    "description": "One API in front of 400+ models from 80+ providers, with fallbacks, cost optimization and model discovery; it handles more than 10 trillion tokens a day. Stripe agreed to acquire OpenRouter in August 2026 (reported at over $7B), and it runs as a Stripe company.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -2298,7 +2307,7 @@
     "name": "PortKey",
     "category": "llm-infra",
     "tagline": "AI gateway with routing, fallbacks, and caching",
-    "description": "Production AI gateway with smart routing, automatic fallbacks, semantic caching, and full observability. Drop-in replacement for direct LLM calls.",
+    "description": "Production AI gateway with smart routing, automatic fallbacks, semantic caching and full observability. Palo Alto Networks completed its acquisition of Portkey on May 29, 2026; the gateway is being folded into Prisma AIRS as an AI-agent security control plane.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -2380,7 +2389,7 @@
     "name": "Langfuse",
     "category": "observability",
     "tagline": "OSS LLM engineering platform (acquired by ClickHouse, Jan 2026)",
-    "description": "Open-source platform for tracing, evaluations, and prompt management. Self-hostable alternative to LangSmith with broad framework support. Acquired by ClickHouse in January 2026; OSS core continues with deeper ClickHouse-backed analytics.",
+    "description": "Open-source LLM observability, evals and prompt management. ClickHouse acquired Langfuse in January 2026; it stays MIT-licensed and self-hostable, and Langfuse Cloud keeps running as a standalone service.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
@@ -2391,7 +2400,7 @@
         }
       ]
     },
-    "github_stars": 7000,
+    "github_stars": 37950,
     "slot": "observability",
     "prominent": true,
     "choose_if": [
@@ -2410,7 +2419,7 @@
     "use_context": "app-infrastructure",
     "cost_model": {
       "type": "per_event",
-      "cost_per_event": 0.00006,
+      "cost_per_event": 6e-5,
       "free_tier_limit": "50k observations/mo free",
       "pricing_url": "https://langfuse.com/pricing"
     },
@@ -2423,7 +2432,7 @@
     "name": "Helicone",
     "category": "observability",
     "tagline": "LLM observability, cost tracking, request logging",
-    "description": "Open-source LLM observability platform. One-line integration to log every LLM request, track costs, and debug slow or failing calls.",
+    "description": "Open-source LLM observability with a one-line proxy integration that logs requests, costs and latency. Mintlify acquired Helicone in March 2026, and it's now in maintenance mode: security fixes and new models keep shipping, but the roadmap is frozen and new signups are closed. Prefer Langfuse, Phoenix or Laminar for new projects.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
@@ -2434,7 +2443,7 @@
         }
       ]
     },
-    "github_stars": 2500,
+    "github_stars": 6294,
     "slot": "observability",
     "choose_if": [
       "You want one-line LLM observability setup",
@@ -2452,12 +2461,13 @@
     "use_context": "app-infrastructure",
     "cost_model": {
       "type": "per_event",
-      "cost_per_event": 0.00005,
+      "cost_per_event": 5e-5,
       "free_tier_limit": "10k requests/mo free",
       "pricing_url": "https://www.helicone.ai/pricing"
     },
     "scope": "ai-native",
-    "lifecycle_phases": ["observability", "eval"]
+    "lifecycle_phases": ["observability", "eval"],
+    "prominent": false
   },
   {
     "id": "arize-phoenix",
@@ -2475,7 +2485,7 @@
         }
       ]
     },
-    "github_stars": 4000,
+    "github_stars": 12466,
     "slot": "observability",
     "choose_if": [
       "You need ML observability beyond just LLMs",
@@ -2488,7 +2498,7 @@
       "env_vars": ["PHOENIX_API_KEY"],
       "config_files": []
     },
-    "website_url": "https://phoenix.arize.com",
+    "website_url": "https://arize.com/phoenix",
     "github_url": "https://github.com/Arize-ai/phoenix",
     "use_context": "app-infrastructure",
     "cost_model": {
@@ -2528,12 +2538,12 @@
       "env_vars": ["BRAINTRUST_API_KEY"],
       "config_files": []
     },
-    "website_url": "https://braintrustdata.com",
+    "website_url": "https://www.braintrust.dev",
     "github_url": null,
     "use_context": "app-infrastructure",
     "cost_model": {
       "type": "per_event",
-      "cost_per_event": 0.00008,
+      "cost_per_event": 8e-5,
       "pricing_url": "https://www.braintrust.dev/pricing"
     },
     "scope": "ai-native",
@@ -2550,7 +2560,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 90000,
+    "github_stars": 188391,
     "slot": "inference",
     "prominent": true,
     "choose_if": [
@@ -2564,7 +2574,7 @@
       "env_vars": [],
       "config_files": ["Modelfile"]
     },
-    "website_url": "https://ollama.ai",
+    "website_url": "https://ollama.com",
     "github_url": "https://github.com/ollama/ollama",
     "use_context": "both",
     "cost_model": {
@@ -2586,7 +2596,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 32000,
+    "github_stars": 97756,
     "slot": "inference",
     "choose_if": [
       "You're serving LLMs at high throughput in production",
@@ -2750,7 +2760,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 68000,
+    "github_stars": 136480,
     "slot": "inference",
     "prominent": true,
     "choose_if": [
@@ -2764,8 +2774,8 @@
       "env_vars": [],
       "config_files": ["Modelfile"]
     },
-    "website_url": "https://github.com/ggerganov/llama.cpp",
-    "github_url": "https://github.com/ggerganov/llama.cpp",
+    "website_url": "https://github.com/ggml-org/llama.cpp",
+    "github_url": "https://github.com/ggml-org/llama.cpp",
     "use_context": "both",
     "latency_p50_ms": 800,
     "scope": "ai-native",
@@ -2827,7 +2837,7 @@
         }
       ]
     },
-    "github_stars": 20000,
+    "github_stars": 35752,
     "slot": "vector-db",
     "choose_if": [
       "You need high-performance vector search in production",
@@ -2857,13 +2867,18 @@
     "name": "Chroma",
     "category": "llm-infra",
     "tagline": "Lightweight embedded vector DB for AI apps",
-    "description": "Developer-friendly vector database. Embeds in-process or runs as a server. Great for prototyping RAG applications quickly.",
+    "description": "Developer-friendly open-source (Apache-2.0) vector database that embeds in-process or runs as a server. Chroma joined Replit in October 2026, and its managed Chroma Cloud goes read-only on December 7, 2026 and stops serving on December 22, 2026. Self-hosted ChromaDB keeps going; plan your own hosting.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
-      "plans": []
+      "plans": [
+        {
+          "name": "Self-hosted",
+          "price": "Free (Apache-2.0)"
+        }
+      ]
     },
-    "github_stars": 15000,
+    "github_stars": 29800,
     "slot": "vector-db",
     "choose_if": [
       "You're prototyping a RAG app quickly",
@@ -2899,7 +2914,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 13000,
+    "github_stars": 23853,
     "slot": "vector-db",
     "choose_if": [
       "You're already on PostgreSQL",
@@ -2985,7 +3000,7 @@
         }
       ]
     },
-    "github_stars": 11000,
+    "github_stars": 16969,
     "slot": "vector-db",
     "choose_if": [
       "You want a knowledge graph alongside vector search",
@@ -3030,7 +3045,7 @@
         }
       ]
     },
-    "github_stars": 31000,
+    "github_stars": 46755,
     "slot": "vector-db",
     "choose_if": [
       "You're running large-scale, high-volume vector search",
@@ -3086,7 +3101,7 @@
       "env_vars": ["ANTHROPIC_API_KEY"],
       "config_files": []
     },
-    "website_url": "https://anthropic.com/api",
+    "website_url": "https://claude.com/platform/api",
     "github_url": null,
     "use_context": "app-infrastructure",
     "cost_model": {
@@ -3186,7 +3201,7 @@
       "env_vars": ["MISTRAL_API_KEY"],
       "config_files": []
     },
-    "website_url": "https://mistral.ai/api",
+    "website_url": "https://docs.mistral.ai",
     "github_url": null,
     "use_context": "app-infrastructure",
     "cost_model": {
@@ -3312,7 +3327,7 @@
         }
       ]
     },
-    "github_stars": 135000,
+    "github_stars": 169315,
     "slot": "inference",
     "prominent": true,
     "choose_if": [
@@ -3348,7 +3363,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 12000,
+    "github_stars": 28265,
     "slot": "model-router",
     "choose_if": [
       "You're building a Next.js or React AI app",
@@ -3361,7 +3376,7 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://sdk.vercel.ai",
+    "website_url": "https://ai-sdk.dev",
     "github_url": "https://github.com/vercel/ai",
     "use_context": "both",
     "scope": "ai-native",
@@ -3383,7 +3398,7 @@
         }
       ]
     },
-    "github_stars": 33000,
+    "github_stars": 44400,
     "slot": "inference",
     "choose_if": [
       "You need distributed computing for ML workloads",
@@ -3457,7 +3472,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 8000,
+    "github_stars": 13837,
     "slot": "mcp-infra",
     "prominent": true,
     "choose_if": [
@@ -3488,7 +3503,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 6000,
+    "github_stars": 24995,
     "slot": "mcp-infra",
     "choose_if": [
       "You're building MCP servers in Python",
@@ -3518,7 +3533,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 5000,
+    "github_stars": 28798,
     "slot": "mcp-infra",
     "choose_if": [
       "You want to build MCP servers with minimal boilerplate",
@@ -3532,7 +3547,7 @@
       "config_files": []
     },
     "website_url": "https://github.com/jlowin/fastmcp",
-    "github_url": "https://github.com/jlowin/fastmcp",
+    "github_url": "https://github.com/PrefectHQ/fastmcp",
     "use_context": "both",
     "scope": "substrate",
     "lifecycle_phases": ["tools-mcp"]
@@ -3588,7 +3603,7 @@
         }
       ]
     },
-    "github_stars": 8000,
+    "github_stars": 15045,
     "slot": "mcp-infra",
     "choose_if": [
       "You need a secure sandbox for AI code execution",
@@ -3623,7 +3638,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 5000,
+    "github_stars": 65578,
     "slot": "mcp-infra",
     "choose_if": [
       "You want up-to-date library docs injected into Claude",
@@ -3653,7 +3668,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 10000,
+    "github_stars": 40242,
     "slot": "mcp-infra",
     "choose_if": [
       "You want Claude to control a browser",
@@ -3683,7 +3698,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 8000,
+    "github_stars": 34811,
     "slot": "mcp-infra",
     "choose_if": [
       "You want Claude to interact with GitHub directly",
@@ -3707,13 +3722,13 @@
     "name": "PromptFoo",
     "category": "prompt-eval",
     "tagline": "CLI/library for prompt testing and red-teaming",
-    "description": "Test and compare prompts across models. Built-in red-teaming, regression testing, and side-by-side model comparison.",
+    "description": "Open-source CLI and library for testing prompts and red-teaming LLM apps: regression tests, side-by-side model comparisons and vulnerability scans. OpenAI acquired Promptfoo in March 2026, folds it into OpenAI Frontier and has committed to keeping the open-source project maintained.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 5000,
+    "github_stars": 27785,
     "slot": "prompt-eval",
     "choose_if": [
       "You want CLI-first, config-driven LLM evals",
@@ -3748,7 +3763,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 5500,
+    "github_stars": 19718,
     "slot": "prompt-eval",
     "choose_if": [
       "You want a pytest-style framework for LLM testing",
@@ -3783,7 +3798,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 7000,
+    "github_stars": 16447,
     "slot": "prompt-eval",
     "prominent": true,
     "choose_if": [
@@ -3798,7 +3813,7 @@
       "config_files": []
     },
     "website_url": "https://ragas.io",
-    "github_url": "https://github.com/explodinggradients/ragas",
+    "github_url": "https://github.com/vibrantlabsai/ragas",
     "use_context": "app-infrastructure",
     "scope": "ai-native",
     "lifecycle_phases": ["eval"]
@@ -3808,7 +3823,7 @@
     "name": "Vellum",
     "category": "prompt-eval",
     "tagline": "Prompt engineering, testing, and deployment platform",
-    "description": "End-to-end platform for prompt engineering teams. Version prompts, run A/B tests, evaluate quality, and deploy to production with a visual interface.",
+    "description": "No longer a developer platform: Vellum pivoted to a consumer personal-assistant product, then shut down its hosted assistant platform on November 2, 2026. Previously a prompt engineering, eval and deployment platform.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -3842,7 +3857,9 @@
       "type": "per_seat"
     },
     "scope": "ai-native",
-    "lifecycle_phases": ["eval"]
+    "lifecycle_phases": ["eval"],
+    "archived": true,
+    "prominent": false
   },
   {
     "id": "promptlayer",
@@ -3901,7 +3918,7 @@
         }
       ]
     },
-    "github_stars": 2000,
+    "github_stars": 4947,
     "slot": "prompt-eval",
     "choose_if": [
       "You want an open-source LLM ops and eval platform",
@@ -3928,10 +3945,10 @@
   },
   {
     "id": "weights-biases",
-    "name": "Weights & Biases",
+    "name": "Weights & Biases (CoreWeave Forge)",
     "category": "observability",
     "tagline": "ML experiment tracking and LLM evaluation",
-    "description": "Industry-standard ML experiment tracking platform with LLM-specific tools for prompt evaluation, fine-tuning monitoring, and dataset versioning.",
+    "description": "ML experiment tracking plus LLM evaluation (Weave), fine-tuning monitoring and dataset versioning. CoreWeave acquired W&B in 2025, and since September 30, 2026 it lives inside CoreWeave Forge alongside OpenPipe's post-training and W&B Inference. Accounts and features carried over unchanged.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -3955,7 +3972,7 @@
       "env_vars": ["WANDB_API_KEY"],
       "config_files": []
     },
-    "website_url": "https://wandb.ai",
+    "website_url": "https://www.coreweave.com/forge",
     "github_url": null,
     "use_context": "app-infrastructure",
     "cost_model": {
@@ -3983,7 +4000,7 @@
         }
       ]
     },
-    "github_stars": 2000,
+    "github_stars": 7559,
     "slot": "prompt-eval",
     "choose_if": [
       "You want OpenTelemetry-native LLM observability",
@@ -4018,7 +4035,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 28000,
+    "github_stars": 152604,
     "slot": "specifications",
     "prominent": true,
     "choose_if": [
@@ -4049,7 +4066,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 87000,
+    "github_stars": 91295,
     "slot": "specifications",
     "prominent": true,
     "choose_if": [
@@ -4130,7 +4147,7 @@
         }
       ]
     },
-    "github_stars": 28700,
+    "github_stars": 29097,
     "slot": "specifications",
     "prominent": true,
     "choose_if": [
@@ -4171,7 +4188,7 @@
         }
       ]
     },
-    "github_stars": 25500,
+    "github_stars": 26031,
     "slot": "specifications",
     "choose_if": [
       "You want polished, branded API reference docs",
@@ -4201,7 +4218,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 5100,
+    "github_stars": 5347,
     "slot": "specifications",
     "choose_if": [
       "You're documenting event-driven or async APIs",
@@ -4281,7 +4298,7 @@
         }
       ]
     },
-    "github_stars": null,
+    "github_stars": 462,
     "slot": "specifications",
     "prominent": true,
     "choose_if": [
@@ -4323,7 +4340,7 @@
         }
       ]
     },
-    "github_stars": 3000,
+    "github_stars": 3843,
     "slot": "specifications",
     "choose_if": [
       "You want type-safe SDKs and docs from your API spec",
@@ -4389,7 +4406,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 26000,
+    "github_stars": 26877,
     "slot": "specifications",
     "choose_if": [
       "You want free, flexible OpenAPI SDK generation",
@@ -4424,7 +4441,7 @@
         }
       ]
     },
-    "github_stars": 7800,
+    "github_stars": 22403,
     "slot": "agent-framework",
     "prominent": false,
     "choose_if": [
@@ -4438,7 +4455,7 @@
       "env_vars": ["GOOGLE_API_KEY"],
       "config_files": []
     },
-    "website_url": "https://google.github.io/adk-docs/",
+    "website_url": "https://adk.dev",
     "github_url": "https://github.com/google/adk-python",
     "use_context": "app-infrastructure",
     "scope": "ai-native",
@@ -4464,7 +4481,7 @@
         }
       ]
     },
-    "github_stars": 5400,
+    "github_stars": 6577,
     "slot": "agent-framework",
     "prominent": false,
     "choose_if": [
@@ -4509,7 +4526,7 @@
         }
       ]
     },
-    "github_stars": 13200,
+    "github_stars": 25572,
     "slot": "memory",
     "prominent": false,
     "choose_if": [
@@ -4531,7 +4548,7 @@
   },
   {
     "id": "bee-agent",
-    "name": "Bee Agent Framework",
+    "name": "BeeAI Framework",
     "category": "agent-frameworks",
     "tagline": "IBM's open-source TypeScript framework for production AI agents",
     "description": "Bee Agent Framework is an open-source TypeScript framework from IBM Research for building scalable, production-grade AI agents. It features a modular tool system, built-in ReAct strategies, memory management, and strong observability integration.",
@@ -4545,7 +4562,7 @@
         }
       ]
     },
-    "github_stars": 1900,
+    "github_stars": 3460,
     "slot": "agent-framework",
     "prominent": false,
     "choose_if": [
@@ -4559,8 +4576,8 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://i-am-bee.github.io/bee-agent-framework/",
-    "github_url": "https://github.com/i-am-bee/bee-agent-framework",
+    "website_url": "https://github.com/i-am-bee/beeai-framework",
+    "github_url": "https://github.com/i-am-bee/beeai-framework",
     "use_context": "app-infrastructure",
     "scope": "ai-native",
     "lifecycle_phases": ["orchestration"]
@@ -4585,7 +4602,7 @@
         }
       ]
     },
-    "github_stars": 2300,
+    "github_stars": 2590,
     "slot": "orchestration",
     "prominent": false,
     "choose_if": [
@@ -4622,7 +4639,7 @@
         }
       ]
     },
-    "github_stars": 3100,
+    "github_stars": 4735,
     "slot": "orchestration",
     "prominent": false,
     "choose_if": [
@@ -4647,7 +4664,7 @@
     "name": "Unify",
     "category": "llm-infra",
     "tagline": "Route prompts to the best model dynamically by cost, speed, or quality",
-    "description": "Unify provides a unified API to route LLM requests across 100+ models, optimizing for quality, latency, or cost based on benchmarks. Its dynamic router automatically selects the best model per query, and its benchmark hub lets you compare models on your specific tasks.",
+    "description": "Router shut down on October 7, 2026: Unify pivoted to continual learning for agents and archived its old repos; the docs, console and API hostnames no longer resolve. Previously a benchmark-driven LLM router.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -4684,14 +4701,15 @@
       "type": "usage_based"
     },
     "scope": "ai-native",
-    "lifecycle_phases": ["orchestration"]
+    "lifecycle_phases": ["orchestration"],
+    "archived": true
   },
   {
     "id": "martian",
     "name": "Martian",
     "category": "llm-infra",
     "tagline": "Intelligent model router that picks the right LLM for every request",
-    "description": "Martian is a model routing layer that sits between your app and LLM providers, automatically routing each request to the most capable model within your budget. It provides cost optimization, automatic fallbacks, and quality guarantees without changing your code.",
+    "description": "Pivoted away from routing in July 2026: withmartian.com now presents a research lab, and its router and pricing pages are gone. Previously an intelligent model router.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -4728,7 +4746,8 @@
       "type": "usage_based"
     },
     "scope": "ai-native",
-    "lifecycle_phases": ["orchestration"]
+    "lifecycle_phases": ["orchestration"],
+    "archived": true
   },
   {
     "id": "not-diamond",
@@ -4949,7 +4968,7 @@
       "env_vars": ["LAMBDA_API_KEY"],
       "config_files": []
     },
-    "website_url": "https://lambdalabs.com",
+    "website_url": "https://lambda.ai",
     "github_url": null,
     "use_context": "app-infrastructure",
     "cost_model": {
@@ -5022,7 +5041,7 @@
         }
       ]
     },
-    "github_stars": 23000,
+    "github_stars": 77669,
     "slot": "vector-db",
     "prominent": false,
     "choose_if": [
@@ -5117,7 +5136,7 @@
         }
       ]
     },
-    "github_stars": 5800,
+    "github_stars": 12000,
     "slot": "vector-db",
     "prominent": false,
     "choose_if": [
@@ -5162,7 +5181,7 @@
         }
       ]
     },
-    "github_stars": 4200,
+    "github_stars": 23521,
     "slot": "observability",
     "prominent": false,
     "choose_if": [
@@ -5202,7 +5221,7 @@
         }
       ]
     },
-    "github_stars": 3100,
+    "github_stars": 5974,
     "slot": "observability",
     "prominent": false,
     "choose_if": [
@@ -5248,7 +5267,7 @@
         }
       ]
     },
-    "github_stars": 19800,
+    "github_stars": 29001,
     "slot": "observability",
     "prominent": false,
     "choose_if": [
@@ -5284,7 +5303,7 @@
         }
       ]
     },
-    "github_stars": 2100,
+    "github_stars": 3704,
     "slot": "prompt-eval",
     "prominent": false,
     "choose_if": [
@@ -5309,7 +5328,7 @@
     "name": "Humanloop",
     "category": "prompt-eval",
     "tagline": "Prompt management, A/B testing, and evals for production LLM apps",
-    "description": "Humanloop is a platform for managing prompts, running experiments, and evaluating LLM outputs in production. It provides a prompt editor, version history, A/B testing across models, and human plus automated eval workflows — keeping your prompts in sync with your code.",
+    "description": "Shut down: the Humanloop team joined Anthropic and the platform was sunset in 2025. Previously a prompt management and evaluation platform.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -5348,7 +5367,8 @@
       "type": "flat"
     },
     "scope": "ai-native",
-    "lifecycle_phases": ["eval"]
+    "lifecycle_phases": ["eval"],
+    "archived": true
   },
   {
     "id": "inspect-ai",
@@ -5366,7 +5386,7 @@
         }
       ]
     },
-    "github_stars": 1800,
+    "github_stars": 3357,
     "slot": "prompt-eval",
     "prominent": false,
     "choose_if": [
@@ -5380,7 +5400,7 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://ukgovernment.github.io/inspect_ai/",
+    "website_url": "https://inspect.aisi.org.uk",
     "github_url": "https://github.com/UKGovernmentBEIS/inspect_ai",
     "use_context": "app-infrastructure",
     "scope": "ai-native",
@@ -5391,7 +5411,7 @@
     "name": "Amp",
     "category": "coding-assistants",
     "tagline": "Sourcegraph's AI coding agent for autonomous terminal-based tasks",
-    "description": "Amp is an AI coding agent from Sourcegraph that operates in the terminal, capable of reading, editing, and executing across your entire codebase. It integrates with Sourcegraph's code intelligence to understand large codebases and execute multi-step tasks autonomously.",
+    "description": "Amp is an AI coding agent from Sourcegraph that operates in the terminal, capable of reading, editing, and executing across your entire codebase. It integrates with Sourcegraph's code intelligence to understand large codebases and execute multi-step tasks autonomously. Spun out of Sourcegraph as an independent company; since September 2026 Amp is free to use with your own model subscriptions or API keys.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -5442,7 +5462,7 @@
         }
       ]
     },
-    "github_stars": 28000,
+    "github_stars": 136693,
     "slot": "cli-agent",
     "prominent": false,
     "choose_if": [
@@ -5467,7 +5487,7 @@
     "name": "Kodu",
     "category": "coding-assistants",
     "tagline": "AI coding agent inside VS Code that handles multi-step development tasks",
-    "description": "Kodu is a VS Code extension that acts as an autonomous coding agent, handling multi-step software development tasks from within the editor. It can browse the web, run terminals, edit files, and create entire features autonomously while keeping you in the loop.",
+    "description": "Abandoned: the kodu.ai domain is up for sale and the VS Code extension is no longer maintained. Previously an autonomous coding agent extension for VS Code. Cline and Kilo Code cover the same niche.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -5482,7 +5502,7 @@
         }
       ]
     },
-    "github_stars": 800,
+    "github_stars": 5189,
     "slot": "cli-agent",
     "prominent": false,
     "choose_if": [
@@ -5500,7 +5520,8 @@
     "github_url": "https://github.com/kodu-ai/claude-coder",
     "use_context": "dev-productivity",
     "scope": "ai-native",
-    "lifecycle_phases": ["coding"]
+    "lifecycle_phases": ["coding"],
+    "archived": true
   },
   {
     "id": "factory-ai",
@@ -5536,7 +5557,7 @@
       "env_vars": ["FACTORY_API_KEY"],
       "config_files": []
     },
-    "website_url": "https://factory.ai",
+    "website_url": "https://factory.com",
     "github_url": null,
     "use_context": "dev-productivity",
     "scope": "ai-native",
@@ -5604,7 +5625,7 @@
         }
       ]
     },
-    "github_stars": 9200,
+    "github_stars": 10451,
     "slot": "mcp-infra",
     "prominent": false,
     "choose_if": [
@@ -5644,7 +5665,7 @@
         }
       ]
     },
-    "github_stars": 1200,
+    "github_stars": 1602,
     "slot": "mcp-infra",
     "prominent": false,
     "choose_if": [
@@ -5658,8 +5679,8 @@
       "env_vars": ["BRAVE_API_KEY"],
       "config_files": []
     },
-    "website_url": "https://brave.com/search/api/",
-    "github_url": "https://github.com/modelcontextprotocol/servers",
+    "website_url": "https://github.com/brave/brave-search-mcp-server",
+    "github_url": "https://github.com/brave/brave-search-mcp-server",
     "use_context": "both",
     "scope": "ai-native",
     "lifecycle_phases": ["tools-mcp"]
@@ -5716,7 +5737,7 @@
         }
       ]
     },
-    "github_stars": 800,
+    "github_stars": 977,
     "slot": "mcp-infra",
     "prominent": false,
     "choose_if": [
@@ -5730,8 +5751,8 @@
       "env_vars": ["SENTRY_AUTH_TOKEN", "SENTRY_ORG"],
       "config_files": []
     },
-    "website_url": "https://docs.sentry.io/product/sentry-mcp/",
-    "github_url": "https://github.com/getsentry/sentry-mcp",
+    "website_url": "https://mcp.sentry.dev",
+    "github_url": "https://github.com/getsentry/toolkit",
     "use_context": "both",
     "scope": "ai-native",
     "lifecycle_phases": ["tools-mcp"]
@@ -5802,7 +5823,7 @@
         }
       ]
     },
-    "github_stars": 9800,
+    "github_stars": 11225,
     "slot": "devops-automation",
     "prominent": false,
     "choose_if": [
@@ -5842,7 +5863,7 @@
         }
       ]
     },
-    "github_stars": 10600,
+    "github_stars": 18035,
     "slot": "devops-automation",
     "prominent": false,
     "choose_if": [
@@ -6469,7 +6490,7 @@
       "output_cost_per_1k_tokens": 0.0011,
       "pricing_url": "https://platform.deepseek.com/usage",
       "type": "per_token",
-      "cached_input_cost_per_1k_tokens": 0.000027,
+      "cached_input_cost_per_1k_tokens": 2.7e-5,
       "batch_input_cost_per_1k_tokens": 0.000135,
       "batch_output_cost_per_1k_tokens": 0.00055
     },
@@ -6491,7 +6512,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 28000,
+    "github_stars": 28148,
     "slot": "cli-agent",
     "prominent": false,
     "choose_if": [
@@ -6505,7 +6526,7 @@
       "env_vars": [],
       "config_files": [".kilocode/"]
     },
-    "website_url": "https://kilocode.ai",
+    "website_url": "https://kilo.ai",
     "github_url": "https://github.com/Kilo-Org/kilocode",
     "use_context": "dev-productivity",
     "scope": "ai-native",
@@ -6516,13 +6537,13 @@
     "name": "RooCode",
     "category": "coding-assistants",
     "tagline": "Cline fork with intelligent context condensing and custom modes",
-    "description": "VS Code coding agent forked from Cline with intelligent context window management and highly customizable agent modes. Popular with developers who need reliable multi-file refactoring on large codebases.",
+    "description": "Shut down on May 15, 2026 together with Roo Code Cloud and Roo Code Router (\"we don't believe IDEs are the future of coding\"); the repo is archived. Roo Code recommends Cline, which it was forked from, or the community fork ZooCode.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 24000,
+    "github_stars": 24236,
     "slot": "cli-agent",
     "prominent": false,
     "choose_if": [
@@ -6537,7 +6558,7 @@
       "config_files": [".roo/"]
     },
     "website_url": "https://github.com/RooVetGit/Roo-Code",
-    "github_url": "https://github.com/RooVetGit/Roo-Code",
+    "github_url": "https://github.com/RooCodeInc/Roo-Code",
     "use_context": "dev-productivity",
     "scope": "ai-native",
     "lifecycle_phases": ["coding"],
@@ -6563,7 +6584,7 @@
         }
       ]
     },
-    "github_stars": 20000,
+    "github_stars": 66161,
     "slot": "cli-agent",
     "prominent": false,
     "choose_if": [
@@ -6600,7 +6621,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 12000,
+    "github_stars": 30911,
     "slot": "agent-framework",
     "prominent": false,
     "choose_if": [
@@ -6654,7 +6675,7 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://manus.ai",
+    "website_url": "https://manus.im",
     "github_url": null,
     "use_context": "dev-productivity",
     "scope": "ai-native",
@@ -6711,7 +6732,7 @@
         }
       ]
     },
-    "github_stars": 1200,
+    "github_stars": 319,
     "slot": "inference",
     "prominent": false,
     "choose_if": [
@@ -6752,7 +6773,7 @@
         }
       ]
     },
-    "github_stars": 10000,
+    "github_stars": 985,
     "slot": "multimodal",
     "prominent": false,
     "choose_if": [
@@ -6827,7 +6848,7 @@
     "name": "Galileo",
     "category": "observability",
     "tagline": "Real-time LLM evaluation with sub-200ms guardrail models",
-    "description": "LLM evaluation platform with evaluation models that run in under 200ms — fast enough to use as production guardrails, not just offline eval. Covers hallucination detection, RAG quality, and safety scoring. Distinct from Galileo AI (the UI design tool).",
+    "description": "LLM evaluation with sub-200ms evaluator models, fast enough to run as production guardrails: hallucination detection, RAG quality and safety scoring. Cisco acquired Galileo in May 2026, and it's now sold as Splunk's agent observability product.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -6856,7 +6877,7 @@
       "env_vars": ["GALILEO_API_KEY"],
       "config_files": []
     },
-    "website_url": "https://rungalileo.io",
+    "website_url": "https://www.splunk.com/en_us/products/agent-observability.html",
     "github_url": null,
     "use_context": "app-infrastructure",
     "scope": "ai-native",
@@ -6873,7 +6894,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 9800,
+    "github_stars": 12753,
     "slot": "fine-tuning",
     "prominent": true,
     "choose_if": [
@@ -6910,7 +6931,7 @@
         }
       ]
     },
-    "github_stars": 32000,
+    "github_stars": 80421,
     "slot": "fine-tuning",
     "prominent": true,
     "choose_if": [
@@ -6941,7 +6962,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 42000,
+    "github_stars": 76312,
     "slot": "fine-tuning",
     "prominent": false,
     "choose_if": [
@@ -6956,7 +6977,7 @@
       "config_files": ["examples/train_lora/llama3_lora_sft.yaml"]
     },
     "website_url": "https://github.com/hiyouga/LLaMA-Factory",
-    "github_url": "https://github.com/hiyouga/LLaMA-Factory",
+    "github_url": "https://github.com/hiyouga/LlamaFactory",
     "use_context": "app-infrastructure",
     "scope": "ai-native",
     "lifecycle_phases": ["coding"]
@@ -6972,7 +6993,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 5200,
+    "github_stars": 5825,
     "slot": "fine-tuning",
     "prominent": false,
     "choose_if": [
@@ -6986,8 +7007,8 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://pytorch.org/torchtune",
-    "github_url": "https://github.com/pytorch/torchtune",
+    "website_url": "https://meta-pytorch.org/torchtune/",
+    "github_url": "https://github.com/meta-pytorch/torchtune",
     "use_context": "app-infrastructure",
     "scope": "ai-native",
     "lifecycle_phases": ["coding"]
@@ -6997,7 +7018,7 @@
     "name": "Predibase",
     "category": "fine-tuning",
     "tagline": "Managed fine-tuning and serving for LoRA adapters",
-    "description": "Commercial platform for fine-tuning and serving open-source LLMs. Specializes in LoRA adapter training with serverless serving. Built by the creators of Ludwig and LoRAX.",
+    "description": "Acquired by Rubrik (2025) and absorbed into Rubrik Agent Cloud; predibase.com redirects there and the standalone fine-tuning/serving platform is no longer sold. Previously a managed LoRA fine-tuning and serving platform.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -7035,7 +7056,8 @@
       "type": "usage_based"
     },
     "scope": "ai-native",
-    "lifecycle_phases": ["coding"]
+    "lifecycle_phases": ["coding"],
+    "archived": true
   },
   {
     "id": "elevenlabs",
@@ -7092,8 +7114,8 @@
     "id": "deepgram",
     "name": "Deepgram",
     "category": "voice-ai",
-    "tagline": "Fast, accurate speech-to-text API",
-    "description": "Real-time and batch speech recognition API with <300ms latency. Supports 30+ languages, speaker diarization, and custom vocabulary. Nova-3 model is best-in-class for English accuracy.",
+    "tagline": "Speech-to-text, TTS and voice-agent platform",
+    "description": "Real-time and batch speech APIs: Nova STT, Aura TTS and a Voice Agent API. In October 2026 Deepgram launched its Voice Agent Platform and agreed to acquire Daily, the maker of Pipecat. Models run on its cloud or self-hosted.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -7228,7 +7250,7 @@
     "name": "PlayHT",
     "category": "voice-ai",
     "tagline": "TTS with instant voice cloning",
-    "description": "Text-to-speech API with instant voice cloning from a 3-second audio sample. Supports 900+ voices, 142 languages, and real-time streaming. Popular for content creation and audiobooks.",
+    "description": "Shut down: Meta acquired PlayHT in July 2025 and the public API was turned off; play.ht no longer resolves and accounts and voice clones were deleted.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -7266,7 +7288,8 @@
       "type": "per_call"
     },
     "scope": "ai-native",
-    "lifecycle_phases": ["providers"]
+    "lifecycle_phases": ["providers"],
+    "archived": true
   },
   {
     "id": "moondream",
@@ -7279,7 +7302,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 11000,
+    "github_stars": 10177,
     "slot": "multimodal",
     "prominent": true,
     "choose_if": [
@@ -7294,7 +7317,7 @@
       "config_files": []
     },
     "website_url": "https://moondream.ai",
-    "github_url": "https://github.com/vikhyat/moondream",
+    "github_url": "https://github.com/m87-labs/moondream",
     "use_context": "app-infrastructure",
     "scope": "ai-native",
     "lifecycle_phases": ["providers"]
@@ -7310,7 +7333,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 22000,
+    "github_stars": 25093,
     "slot": "multimodal",
     "prominent": true,
     "choose_if": [
@@ -7341,7 +7364,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 3200,
+    "github_stars": 3580,
     "slot": "multimodal",
     "prominent": false,
     "choose_if": [
@@ -7355,7 +7378,7 @@
       "env_vars": ["HF_TOKEN"],
       "config_files": []
     },
-    "website_url": "https://ai.google.dev/gemma/docs/paligemma",
+    "website_url": "https://gemma.ai/models/paligemma/",
     "github_url": "https://github.com/google-research/big_vision",
     "use_context": "app-infrastructure",
     "scope": "ai-native",
@@ -7418,7 +7441,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 15000,
+    "github_stars": 6728,
     "slot": "multimodal",
     "prominent": false,
     "choose_if": [
@@ -7449,7 +7472,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 7800,
+    "github_stars": 10172,
     "slot": "multimodal",
     "prominent": false,
     "choose_if": [
@@ -7571,7 +7594,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 52000,
+    "github_stars": 122272,
     "slot": "browser-automation",
     "prominent": true,
     "choose_if": [
@@ -7608,7 +7631,7 @@
         }
       ]
     },
-    "github_stars": 9800,
+    "github_stars": 26173,
     "slot": "browser-automation",
     "prominent": true,
     "choose_if": [
@@ -7645,7 +7668,7 @@
         }
       ]
     },
-    "github_stars": 11000,
+    "github_stars": 23557,
     "slot": "browser-automation",
     "prominent": false,
     "choose_if": [
@@ -7675,7 +7698,7 @@
     "name": "Firecrawl",
     "category": "browser-automation",
     "tagline": "Turn any website into clean data for AI",
-    "description": "Crawl and scrape websites into clean markdown or structured JSON — handles JavaScript rendering, PDFs, and dynamic content. LLM-ready output. Used as the data-ingestion layer for RAG pipelines and AI research agents.",
+    "description": "Crawl and scrape websites into clean markdown or structured JSON — handles JavaScript rendering, PDFs, and dynamic content. LLM-ready output. Used as the data-ingestion layer for RAG pipelines and AI research agents. Note: the v1 API and the /extract endpoint return HTTP 410 from December 10, 2026; migrate to the v2 scrape/crawl/search/map endpoints.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
@@ -7690,7 +7713,7 @@
         }
       ]
     },
-    "github_stars": 26000,
+    "github_stars": 212116,
     "slot": "browser-automation",
     "prominent": false,
     "choose_if": [
@@ -7705,7 +7728,7 @@
       "config_files": []
     },
     "website_url": "https://firecrawl.dev",
-    "github_url": "https://github.com/mendableai/firecrawl",
+    "github_url": "https://github.com/firecrawl/firecrawl",
     "use_context": "both",
     "cost_model": {
       "cost_per_month_base": 16,
@@ -7721,18 +7744,18 @@
     "name": "Gemini Code Assist",
     "category": "coding-assistants",
     "tagline": "Google's AI coding assistant with 1M token context",
-    "description": "Google's AI coding assistant built on Gemini 2.5 Pro. Offers 180,000 code completions/month on the free tier, a 1M token context window for whole-codebase awareness, and Agent Mode for autonomous coding tasks. Available in VS Code and JetBrains.",
+    "description": "Google's AI coding assistant for VS Code and JetBrains with agent mode and whole-codebase context. Since June 18, 2026 the free individual tier and Google AI Pro/Ultra access are gone — Google moved consumer users to Antigravity — so Code Assist is now a Google Cloud (Standard/Enterprise) product.",
     "type": "commercial",
     "pricing": {
-      "free_tier": true,
+      "free_tier": false,
       "plans": [
         {
-          "name": "Individual",
-          "price": "Free"
+          "name": "Standard",
+          "price": "$19/user/mo"
         },
         {
           "name": "Enterprise",
-          "price": "$19/user/mo"
+          "price": "Custom"
         }
       ]
     },
@@ -7766,7 +7789,7 @@
     "name": "Amazon Q Developer",
     "category": "coding-assistants",
     "tagline": "AWS's AI coding assistant with Claude-powered agent mode",
-    "description": "AWS's AI coding assistant and CodeWhisperer successor. The free tier covers code completions and chat; Pro adds Agent Mode for multi-file feature development, automated PR creation, and Java upgrade automation. Deep integration across the AWS toolchain.",
+    "description": "Being retired: new Amazon Q Developer subscriptions have been blocked since May 15, 2026, and the IDE plugins and paid plans end on April 30, 2027. AWS points IDE users to Kiro.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -7804,14 +7827,15 @@
     "last_synced_at": null,
     "is_stale": null,
     "scope": "ai-native",
-    "lifecycle_phases": ["coding"]
+    "lifecycle_phases": ["coding"],
+    "archived": true
   },
   {
     "id": "augment-code",
     "name": "Augment Code",
     "category": "coding-assistants",
     "tagline": "Enterprise AI coding assistant with deep codebase context",
-    "description": "Enterprise-focused AI coding assistant with a proprietary Context Engine that indexes 400K+ file codebases. Claims 70.6% on SWE-bench Verified and significantly fewer hallucinations than Copilot. Designed for large engineering teams with complex, multi-repo codebases.",
+    "description": "Enterprise AI coding assistant built around a Context Engine that indexes very large, multi-repo codebases. In October 2026 Harness acquired Augment's Cosmos agent, Auggie CLI and Context Engine technology along with the team behind them (Cosmos is now Harness Cosmos), so check the roadmap for the remaining IDE product before committing to it.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -7855,18 +7879,22 @@
     "name": "Gemini CLI",
     "category": "coding-assistants",
     "tagline": "Google's open-source terminal AI agent",
-    "description": "Google's open-source terminal coding agent powered by Gemini 2.5 Pro. Features a 1M token context window, native MCP server support, and is free to use within Gemini API limits. A direct Claude Code and Aider competitor from Google.",
+    "description": "Google's open-source terminal coding agent with a 1M-token context window and native MCP support. Since June 18, 2026 it no longer serves consumer Google accounts (individual Code Assist, AI Pro/Ultra) — those users were moved to Antigravity — so it now runs on a Gemini API key, Vertex AI or a Code Assist Standard/Enterprise license.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
       "plans": [
         {
-          "name": "Free",
-          "price": "Free (Gemini API limits)"
+          "name": "Gemini API key",
+          "price": "Gemini API rates (free tier available)"
+        },
+        {
+          "name": "Code Assist Standard",
+          "price": "$19/user/mo"
         }
       ]
     },
-    "github_stars": 50000,
+    "github_stars": 109299,
     "slot": "cli-agent",
     "provider": "google",
     "prominent": false,
@@ -7896,7 +7924,7 @@
     "name": "Jules",
     "category": "autonomous-agents",
     "tagline": "Google's async coding agent that works inside your GitHub repos",
-    "description": "Google's async autonomous coding agent powered by Gemini 2.5 Pro. Integrates with GitHub — assign it a task, it runs in a sandboxed VM, and returns a diff or PR. GA since August 2025. Competes directly with Devin and GitHub Copilot Workspace.",
+    "description": "Winding down: Google froze Jules on November 11, 2026 (read-only) and turns it off on December 31, 2026, folding its async-agent capabilities into Google Antigravity.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -7934,7 +7962,8 @@
     "last_synced_at": null,
     "is_stale": null,
     "scope": "ai-native",
-    "lifecycle_phases": ["coding"]
+    "lifecycle_phases": ["coding"],
+    "archived": true
   },
   {
     "id": "strands-agents",
@@ -7947,7 +7976,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 3000,
+    "github_stars": 9302,
     "slot": "agent-framework",
     "prominent": false,
     "choose_if": [
@@ -7962,7 +7991,7 @@
       "config_files": []
     },
     "website_url": "https://strandsagents.com",
-    "github_url": "https://github.com/strands-agents/sdk-python",
+    "github_url": "https://github.com/strands-agents/harness-sdk",
     "use_context": "app-infrastructure",
     "added_at": "2026-04-26",
     "health_score": null,
@@ -7987,7 +8016,7 @@
         }
       ]
     },
-    "github_stars": 40000,
+    "github_stars": 94864,
     "slot": "orchestration",
     "prominent": true,
     "choose_if": [
@@ -8022,7 +8051,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 15000,
+    "github_stars": 40924,
     "slot": "orchestration",
     "prominent": false,
     "choose_if": [
@@ -8141,7 +8170,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 12000,
+    "github_stars": 19852,
     "slot": "fine-tuning",
     "prominent": false,
     "choose_if": [
@@ -8170,13 +8199,13 @@
     "name": "Pipecat",
     "category": "voice-ai",
     "tagline": "Open-source framework for real-time voice and multimodal AI agents",
-    "description": "Python framework for building real-time voice and multimodal conversational agents. Handles the full low-latency pipeline — STT → LLM → TTS — with 40+ provider integrations. The most developer-friendly OSS option for building production voice agents where you need code-level control.",
+    "description": "Python framework for building real-time voice and multimodal conversational agents. Handles the full low-latency pipeline — STT → LLM → TTS — with 40+ provider integrations. The most developer-friendly OSS option for building production voice agents where you need code-level control. Deepgram agreed to acquire Daily, Pipecat's maker, in October 2026 and made Pipecat the orchestration layer of its Voice Agent Platform; Pipecat stays open source.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 5000,
+    "github_stars": 17495,
     "slot": "voice-ai",
     "prominent": false,
     "choose_if": [
@@ -8216,7 +8245,7 @@
         }
       ]
     },
-    "github_stars": 9000,
+    "github_stars": 15392,
     "slot": "voice-ai",
     "prominent": false,
     "choose_if": [
@@ -8230,7 +8259,7 @@
       "env_vars": ["LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET"],
       "config_files": []
     },
-    "website_url": "https://livekit.io/agents",
+    "website_url": "https://livekit.com/agents",
     "github_url": "https://github.com/livekit/agents",
     "use_context": "app-infrastructure",
     "added_at": "2026-04-26",
@@ -8344,7 +8373,7 @@
         }
       ]
     },
-    "github_stars": 2000,
+    "github_stars": 5058,
     "slot": "observability",
     "prominent": false,
     "choose_if": [
@@ -8379,7 +8408,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 3400,
+    "github_stars": 3398,
     "slot": "mcp-infra",
     "prominent": false,
     "choose_if": [
@@ -8420,7 +8449,7 @@
         }
       ]
     },
-    "github_stars": 30000,
+    "github_stars": 69585,
     "slot": "memory",
     "prominent": true,
     "choose_if": [
@@ -8460,7 +8489,7 @@
         }
       ]
     },
-    "github_stars": 4000,
+    "github_stars": 5025,
     "slot": "memory",
     "prominent": false,
     "choose_if": [
@@ -8495,7 +8524,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": 4000,
+    "github_stars": 7599,
     "slot": "guardrails",
     "prominent": false,
     "choose_if": [
@@ -8509,8 +8538,8 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://developer.nvidia.com/nemo-guardrails",
-    "github_url": "https://github.com/NVIDIA/NeMo-Guardrails",
+    "website_url": "https://docs.nvidia.com/nemo/guardrails/",
+    "github_url": "https://github.com/NVIDIA-NeMo/Guardrails",
     "use_context": "app-infrastructure",
     "added_at": "2026-04-26",
     "health_score": null,
@@ -8535,7 +8564,7 @@
         }
       ]
     },
-    "github_stars": 4500,
+    "github_stars": 7648,
     "slot": "guardrails",
     "prominent": false,
     "choose_if": [
@@ -8658,7 +8687,7 @@
     "name": "Microsoft Agent Framework",
     "category": "agent-frameworks",
     "tagline": "Microsoft's official agent SDK — merger of AutoGen and Semantic Kernel",
-    "description": "Microsoft Agent Framework 1.0 (April 2026) is the official merger of AutoGen and Semantic Kernel into a single production-ready SDK for .NET and Python. Microsoft publishes a migration path from both predecessors; this is the recommended Microsoft path for new agentic applications.",
+    "description": "Microsoft Agent Framework 1.0 (April 2026) is the official merger of AutoGen and Semantic Kernel into a single production-ready SDK for .NET and Python. Microsoft publishes a migration path from both predecessors; this is the recommended Microsoft path for new agentic applications. Reached 1.0 for .NET and Python in April 2026 and is the official successor to both AutoGen and Semantic Kernel.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
@@ -8683,7 +8712,7 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://github.com/microsoft/agent-framework",
+    "website_url": "https://learn.microsoft.com/en-us/agent-framework/overview/",
     "github_url": "https://github.com/microsoft/agent-framework",
     "use_context": "app-infrastructure",
     "added_at": "2026-05-15",
@@ -8706,7 +8735,7 @@
         }
       ]
     },
-    "github_stars": null,
+    "github_stars": 8664,
     "slot": "agent-framework",
     "provider": "anthropic",
     "choose_if": [
@@ -8825,7 +8854,7 @@
         }
       ]
     },
-    "github_stars": 3200,
+    "github_stars": 3223,
     "slot": "guardrails",
     "provider": "protect-ai",
     "choose_if": [
@@ -8863,7 +8892,7 @@
         }
       ]
     },
-    "github_stars": null,
+    "github_stars": 270,
     "slot": "guardrails",
     "provider": "openai",
     "choose_if": [
@@ -8904,7 +8933,7 @@
         }
       ]
     },
-    "github_stars": null,
+    "github_stars": 31345,
     "slot": "mcp-infra",
     "provider": "composio",
     "choose_if": [
@@ -8955,7 +8984,7 @@
       "env_vars": ["ANTHROPIC_API_KEY"],
       "config_files": []
     },
-    "website_url": "https://docs.anthropic.com/en/docs/agents-and-tools/computer-use",
+    "website_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool",
     "github_url": null,
     "use_context": "app-infrastructure",
     "added_at": "2026-05-15",
@@ -8967,7 +8996,7 @@
     "name": "OpenAI Operator",
     "category": "browser-automation",
     "tagline": "OpenAI's vision-based browsing agent (CUA)",
-    "description": "OpenAI's Computer-Using Agent — a vision-based browsing and desktop-control agent integrated into ChatGPT and exposed via API. Direct competitor to Anthropic Computer Use.",
+    "description": "Retired as a standalone product: Operator was folded into ChatGPT's agent mode in 2025. For programmatic computer use, use the computer-use tool in the OpenAI Responses API or Anthropic Computer Use.",
     "type": "commercial",
     "pricing": {
       "free_tier": false,
@@ -9001,14 +9030,16 @@
     "use_context": "app-infrastructure",
     "added_at": "2026-05-15",
     "scope": "ai-native",
-    "lifecycle_phases": ["tools-mcp"]
+    "lifecycle_phases": ["tools-mcp"],
+    "archived": true,
+    "prominent": false
   },
   {
     "id": "hume-evi",
     "name": "Hume EVI",
     "category": "voice-ai",
     "tagline": "Empathic voice TTS with sub-150ms TTFA",
-    "description": "Hume AI's Empathic Voice Interface and Octave TTS — emotion-aware text-to-speech with ~150ms TTFA across 20+ languages. Consistently top-5 in 2026 voice-agent platform comparisons.",
+    "description": "Sunset: Hume turned off its EVI speech-to-speech and Octave TTS APIs on November 13, 2026 and deleted account data; Hume now offers only an audio-analysis API. Alternatives: Ultravox, ElevenLabs, Deepgram Voice Agent, OpenAI Realtime.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -9042,7 +9073,9 @@
     "use_context": "app-infrastructure",
     "added_at": "2026-05-15",
     "scope": "ai-native",
-    "lifecycle_phases": ["providers"]
+    "lifecycle_phases": ["providers"],
+    "archived": true,
+    "prominent": false
   },
   {
     "id": "github-copilot-coding-agent",
@@ -9107,7 +9140,7 @@
         }
       ]
     },
-    "github_stars": null,
+    "github_stars": 55855,
     "slot": "specifications",
     "provider": "bmad-code-org",
     "choose_if": [
@@ -9148,7 +9181,7 @@
         }
       ]
     },
-    "github_stars": null,
+    "github_stars": 33689,
     "slot": "memory",
     "provider": "cognee",
     "choose_if": [
@@ -9185,7 +9218,7 @@
         }
       ]
     },
-    "github_stars": null,
+    "github_stars": 33168,
     "slot": "memory",
     "provider": "getzep",
     "choose_if": [
@@ -9244,7 +9277,7 @@
       "env_vars": ["RUNWAYML_API_SECRET"],
       "config_files": []
     },
-    "website_url": "https://runwayml.com",
+    "website_url": "https://runway.com",
     "github_url": null,
     "use_context": "app-infrastructure",
     "added_at": "2026-05-15",
@@ -9322,7 +9355,7 @@
       "env_vars": ["KLING_API_KEY"],
       "config_files": []
     },
-    "website_url": "https://klingai.com",
+    "website_url": "https://kling.ai",
     "github_url": null,
     "use_context": "app-infrastructure",
     "added_at": "2026-05-15",
@@ -9340,7 +9373,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": null,
+    "github_stars": 1793,
     "slot": "memory",
     "choose_if": [
       "You're already on LangGraph / LangChain and want native memory",
@@ -9368,7 +9401,7 @@
     "name": "Codeium",
     "category": "coding-assistants",
     "tagline": "Free AI code completion across 70+ languages and 40+ IDEs",
-    "description": "AI code completion and chat that works in nearly every editor. Free for individuals, paid for teams. Often the fallback when Copilot is blocked by enterprise policy or budget. Now operates alongside Windsurf (same parent) but the IDE-plugin product remains distinct.",
+    "description": "Discontinued as a standalone product: Codeium became Windsurf, which Cognition rebranded to Devin Desktop on June 2, 2026. The IDE-plugin completions now ship inside Devin Desktop — see that entry.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -9408,14 +9441,16 @@
     "last_synced_at": null,
     "is_stale": null,
     "scope": "ai-native",
-    "lifecycle_phases": ["coding"]
+    "lifecycle_phases": ["coding"],
+    "archived": true,
+    "prominent": false
   },
   {
     "id": "sourcegraph-cody",
     "name": "Sourcegraph Cody",
     "category": "coding-assistants",
     "tagline": "AI coding assistant grounded in your entire codebase",
-    "description": "Cody pairs an LLM with Sourcegraph's code graph so suggestions know your whole repo, not just the open file. Strong on monorepos and on enterprises where context-across-services is the bottleneck. Self-hostable for compliance.",
+    "description": "End of life on January 31, 2027 (announced November 9, 2026). Cody has been enterprise-only since July 2025, when Sourcegraph moved individual users to Amp; its public repo is gone. Sourcegraph points users to its Deep Search and MCP integrations.",
     "type": "commercial",
     "pricing": {
       "free_tier": true,
@@ -9451,7 +9486,9 @@
     "last_synced_at": null,
     "is_stale": null,
     "scope": "ai-native",
-    "lifecycle_phases": ["coding"]
+    "lifecycle_phases": ["coding"],
+    "archived": true,
+    "prominent": false
   },
   {
     "id": "codestral",
@@ -9532,7 +9569,7 @@
     "name": "Postgres MCP",
     "category": "mcp",
     "tagline": "Official MCP server for Postgres queries",
-    "description": "Reference Anthropic MCP server giving AI agents read-only access to a Postgres database with schema introspection. Use for data-aware agents that need to answer questions from production tables.",
+    "description": "Archived reference server: Anthropic moved the Postgres MCP server to modelcontextprotocol/servers-archived and no longer maintains it. Use a vendor- or community-maintained Postgres MCP server instead.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
@@ -9551,22 +9588,24 @@
       "env_vars": ["POSTGRES_CONNECTION_STRING"],
       "config_files": ["claude_desktop_config.json", ".mcp.json"]
     },
-    "website_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/postgres",
-    "github_url": "https://github.com/modelcontextprotocol/servers",
+    "website_url": "https://github.com/modelcontextprotocol/servers-archived/tree/main/src/postgres",
+    "github_url": "https://github.com/modelcontextprotocol/servers-archived",
     "use_context": "both",
     "added_at": "2026-05-30",
     "health_score": null,
     "last_synced_at": null,
     "is_stale": null,
     "scope": "substrate",
-    "lifecycle_phases": ["tools-mcp"]
+    "lifecycle_phases": ["tools-mcp"],
+    "archived": true,
+    "prominent": false
   },
   {
     "id": "slack-mcp",
     "name": "Slack MCP",
     "category": "mcp",
     "tagline": "Official MCP server for Slack",
-    "description": "Reference Anthropic MCP server exposing Slack messages, channels, and DMs to AI agents. Used for AI assistants that need to search history, summarize threads, or post on behalf of a user.",
+    "description": "Archived reference server: Anthropic moved the Slack MCP server to modelcontextprotocol/servers-archived and no longer maintains it. Slack's own MCP server or community servers (e.g. korotovsky/slack-mcp-server) replace it.",
     "type": "oss",
     "pricing": {
       "free_tier": true,
@@ -9585,15 +9624,17 @@
       "env_vars": ["SLACK_BOT_TOKEN", "SLACK_TEAM_ID"],
       "config_files": ["claude_desktop_config.json", ".mcp.json"]
     },
-    "website_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/slack",
-    "github_url": "https://github.com/modelcontextprotocol/servers",
+    "website_url": "https://github.com/modelcontextprotocol/servers-archived/tree/main/src/slack",
+    "github_url": "https://github.com/modelcontextprotocol/servers-archived",
     "use_context": "both",
     "added_at": "2026-05-30",
     "health_score": null,
     "last_synced_at": null,
     "is_stale": null,
     "scope": "substrate",
-    "lifecycle_phases": ["tools-mcp"]
+    "lifecycle_phases": ["tools-mcp"],
+    "archived": true,
+    "prominent": false
   },
   {
     "id": "notion-mcp",
@@ -9606,7 +9647,7 @@
       "free_tier": true,
       "plans": []
     },
-    "github_stars": null,
+    "github_stars": 4727,
     "slot": "mcp-infra",
     "choose_if": [
       "Your team uses Notion as a knowledge base or project tracker",
@@ -9756,7 +9797,7 @@
         }
       ]
     },
-    "github_stars": 22300,
+    "github_stars": 27913,
     "slot": "cli-agent",
     "prominent": false,
     "choose_if": [
@@ -9793,7 +9834,7 @@
         }
       ]
     },
-    "github_stars": 62450,
+    "github_stars": 75937,
     "slot": "specifications",
     "prominent": false,
     "choose_if": [
@@ -9959,7 +10000,7 @@
         }
       ]
     },
-    "github_stars": 11500,
+    "github_stars": 14019,
     "slot": "memory",
     "prominent": false,
     "choose_if": [
@@ -10084,7 +10125,7 @@
         }
       ]
     },
-    "github_stars": 2300,
+    "github_stars": 3131,
     "slot": "prompt-eval",
     "prominent": false,
     "choose_if": [
@@ -10098,7 +10139,7 @@
       "env_vars": [],
       "config_files": []
     },
-    "website_url": "https://trydeepteam.com",
+    "website_url": "https://deepeval.com/docs/red-teaming-introduction",
     "github_url": "https://github.com/confident-ai/deepteam",
     "use_context": "app-infrastructure",
     "added_at": "2026-07-24",
@@ -10141,5 +10182,605 @@
     "added_at": "2026-07-24",
     "scope": "ai-native",
     "lifecycle_phases": ["coding"]
+  },
+  {
+    "id": "opencode",
+    "name": "OpenCode",
+    "category": "coding-assistants",
+    "tagline": "Open-source terminal coding agent for any model",
+    "description": "MIT-licensed coding agent with a TUI, desktop app and IDE integrations. It works with 75+ model providers or local models, and is one of the most-starred coding agents on GitHub. The agent is free; OpenCode Zen (pay-as-you-go at cost) and OpenCode Go ($10/mo) are optional curated model gateways.",
+    "type": "oss",
+    "pricing": {
+      "free_tier": true,
+      "plans": [
+        {
+          "name": "Go",
+          "price": "$10/mo"
+        },
+        {
+          "name": "Go Plus",
+          "price": "$40/mo"
+        },
+        {
+          "name": "Zen",
+          "price": "Pay-as-you-go at cost"
+        }
+      ]
+    },
+    "github_stars": 229762,
+    "slot": "cli-agent",
+    "prominent": true,
+    "choose_if": [
+      "You want a Claude Code-style terminal agent that isn't tied to one model vendor",
+      "You want to run local or open-weight models in the same agent",
+      "You prefer an MIT-licensed tool you can fork"
+    ],
+    "aliases": {
+      "npm": ["opencode-ai"],
+      "pip": [],
+      "env_vars": [],
+      "config_files": ["opencode.json", ".opencode"]
+    },
+    "website_url": "https://opencode.ai",
+    "github_url": "https://github.com/anomalyco/opencode",
+    "use_context": "dev-productivity",
+    "added_at": "2026-11-28",
+    "scope": "ai-native",
+    "lifecycle_phases": ["coding"]
+  },
+  {
+    "id": "muse-code",
+    "name": "Muse Code",
+    "category": "coding-assistants",
+    "tagline": "Meta's terminal coding agent on Muse models",
+    "description": "Meta's terminal coding agent, in beta since August 5, 2026, with persistent async background agents and an SDK (in developer preview). It runs on Meta's Muse Spark and Muse Wonder models and is priced well below rival frontier agents. A cheaper contributor tier requires opting in to share data for model training.",
+    "type": "commercial",
+    "pricing": {
+      "free_tier": false,
+      "plans": [
+        {
+          "name": "Contributor tier",
+          "price": "~$0.10 / $0.20 per 1M tokens (opt-in data use)"
+        },
+        {
+          "name": "Standard",
+          "price": "$1.25 / $4.25 per 1M tokens"
+        }
+      ]
+    },
+    "github_stars": null,
+    "slot": "cli-agent",
+    "prominent": false,
+    "choose_if": [
+      "You want a frontier-class terminal agent at a fraction of Claude/GPT pricing",
+      "You're already on Meta's Model API",
+      "You're comfortable with (or can opt out of) the contributor-tier data terms"
+    ],
+    "aliases": {
+      "npm": [],
+      "pip": [],
+      "env_vars": [],
+      "config_files": []
+    },
+    "website_url": "https://dev.meta.ai/products/muse-code",
+    "github_url": null,
+    "use_context": "dev-productivity",
+    "added_at": "2026-11-28",
+    "scope": "ai-native",
+    "lifecycle_phases": ["coding"],
+    "provider": "meta",
+    "cost_model": {
+      "type": "per_token",
+      "input_cost_per_1k_tokens": 0.00125,
+      "output_cost_per_1k_tokens": 0.00425,
+      "cached_input_cost_per_1k_tokens": 0.00015,
+      "pricing_url": "https://dev.meta.ai/products/muse-code"
+    }
+  },
+  {
+    "id": "meta-model-api",
+    "name": "Meta Model API (Muse)",
+    "category": "llm-infra",
+    "tagline": "Pay-per-token API for Meta's closed-weight Muse models",
+    "description": "Meta's hosted API for its Muse family: Muse Wonder, its first frontier agent model (October 2026), Muse Spark for coding, and the small Muse Ember. Unlike Llama, Muse weights aren't published. It also powers Muse Code.",
+    "type": "commercial",
+    "pricing": {
+      "free_tier": false,
+      "plans": [
+        {
+          "name": "Muse Wonder",
+          "price": "$4 / $20 per 1M tokens"
+        },
+        {
+          "name": "Muse Ember",
+          "price": "$0.10 / $0.50 per 1M tokens"
+        }
+      ]
+    },
+    "github_stars": null,
+    "slot": "inference",
+    "prominent": false,
+    "choose_if": [
+      "You want a frontier agent model from a lab other than OpenAI/Anthropic/Google",
+      "You need a very cheap small model (Ember) for high-volume calls",
+      "You're building on Muse Code and want the same models in your app"
+    ],
+    "aliases": {
+      "npm": [],
+      "pip": [],
+      "env_vars": [],
+      "config_files": []
+    },
+    "website_url": "https://dev.meta.ai",
+    "github_url": null,
+    "use_context": "app-infrastructure",
+    "added_at": "2026-11-28",
+    "scope": "ai-native",
+    "lifecycle_phases": ["providers"],
+    "provider": "meta",
+    "cost_model": {
+      "type": "per_token",
+      "input_cost_per_1k_tokens": 0.004,
+      "output_cost_per_1k_tokens": 0.02,
+      "pricing_url": "https://dev.meta.ai"
+    }
+  },
+  {
+    "id": "kimi-code",
+    "name": "Kimi Code",
+    "category": "coding-assistants",
+    "tagline": "Moonshot's terminal coding agent on Kimi models",
+    "description": "Moonshot AI's terminal coding agent. It reads your repo, edits files, runs shell commands and spawns sub-agents, running on Kimi's coding models. Billed through a Kimi membership quota (by request) or pay-per-token through the Moonshot platform.",
+    "type": "commercial",
+    "pricing": {
+      "free_tier": false,
+      "plans": [
+        {
+          "name": "Kimi membership",
+          "price": "Request-quota plans"
+        },
+        {
+          "name": "API",
+          "price": "$0.95 / $4.00 per 1M tokens (K2.7 Code)"
+        }
+      ]
+    },
+    "github_stars": null,
+    "slot": "cli-agent",
+    "prominent": false,
+    "choose_if": [
+      "You want a cheap terminal agent backed by open-weight models",
+      "You already use Kimi models",
+      "You want sub-agent parallelism without Claude Code pricing"
+    ],
+    "aliases": {
+      "npm": [],
+      "pip": [],
+      "env_vars": [],
+      "config_files": []
+    },
+    "website_url": "https://www.kimi.com/code",
+    "github_url": null,
+    "use_context": "dev-productivity",
+    "added_at": "2026-11-28",
+    "scope": "ai-native",
+    "lifecycle_phases": ["coding"],
+    "provider": "moonshot"
+  },
+  {
+    "id": "moonshot-kimi-api",
+    "name": "Moonshot Kimi API",
+    "category": "llm-infra",
+    "tagline": "Pay-per-token API for Moonshot's open-weight Kimi models",
+    "description": "Moonshot AI's API for the Kimi model family. Kimi K3.1 Pro (October 2026) is its agentic flagship, and its weights went up on Hugging Face in November under a custom Kimi license. Cognition post-trained its SWE-2 coding model from Kimi K3. The API is OpenAI-compatible.",
+    "type": "commercial",
+    "pricing": {
+      "free_tier": false,
+      "plans": [
+        {
+          "name": "Kimi K3.1 Pro",
+          "price": "$2 / $10 per 1M tokens"
+        },
+        {
+          "name": "Kimi K2.7 Code",
+          "price": "$0.95 / $4.00 per 1M tokens"
+        }
+      ]
+    },
+    "github_stars": null,
+    "slot": "inference",
+    "prominent": false,
+    "choose_if": [
+      "You want an open-weight frontier model with a hosted option",
+      "You need strong agentic coding at a low per-token price",
+      "You're comparing Chinese-lab models alongside DeepSeek, GLM and Qwen"
+    ],
+    "aliases": {
+      "npm": [],
+      "pip": [],
+      "env_vars": ["MOONSHOT_API_KEY"],
+      "config_files": []
+    },
+    "website_url": "https://platform.kimi.ai",
+    "github_url": null,
+    "use_context": "app-infrastructure",
+    "added_at": "2026-11-28",
+    "scope": "ai-native",
+    "lifecycle_phases": ["providers"],
+    "provider": "moonshot",
+    "cost_model": {
+      "type": "per_token",
+      "input_cost_per_1k_tokens": 0.002,
+      "output_cost_per_1k_tokens": 0.01,
+      "pricing_url": "https://platform.kimi.ai"
+    }
+  },
+  {
+    "id": "qwen-api",
+    "name": "Qwen API (Alibaba Model Studio)",
+    "category": "llm-infra",
+    "tagline": "Alibaba's API for the Qwen model family",
+    "description": "Alibaba Cloud's hosted API for Qwen models, sold through QwenCloud and Model Studio. Qwen4-Max (GA November 16, 2026) is the closed-weight flagship, with a flat 1M-token context window; smaller Qwen models ship open weights.",
+    "type": "commercial",
+    "pricing": {
+      "free_tier": true,
+      "plans": [
+        {
+          "name": "Qwen4-Max",
+          "price": "$1.50 / $4.50 per 1M tokens"
+        }
+      ]
+    },
+    "github_stars": null,
+    "slot": "inference",
+    "prominent": false,
+    "choose_if": [
+      "You need a 1M-token context window at a low price",
+      "You want to mix a hosted flagship with self-hosted open Qwen models",
+      "You serve users in Asia-Pacific regions"
+    ],
+    "aliases": {
+      "npm": [],
+      "pip": ["dashscope"],
+      "env_vars": ["DASHSCOPE_API_KEY"],
+      "config_files": []
+    },
+    "website_url": "https://www.qwencloud.com",
+    "github_url": null,
+    "use_context": "app-infrastructure",
+    "added_at": "2026-11-28",
+    "scope": "ai-native",
+    "lifecycle_phases": ["providers"],
+    "provider": "alibaba",
+    "cost_model": {
+      "type": "per_token",
+      "input_cost_per_1k_tokens": 0.0015,
+      "output_cost_per_1k_tokens": 0.0045,
+      "cached_input_cost_per_1k_tokens": 7.5e-5,
+      "pricing_url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+    }
+  },
+  {
+    "id": "laminar",
+    "name": "Laminar",
+    "category": "observability",
+    "tagline": "Open-source observability for long-running agents",
+    "description": "Apache-2.0 tracing, evals and anomaly detection (\"signals\") built for agent trajectories rather than single LLM calls. Written in Rust, self-hostable with Docker or Helm, with a managed cloud at laminar.sh.",
+    "type": "oss",
+    "pricing": {
+      "free_tier": true,
+      "plans": [
+        {
+          "name": "Free",
+          "price": "1 GB data, 7-day retention"
+        },
+        {
+          "name": "Hobby / Pro",
+          "price": "Usage-based"
+        },
+        {
+          "name": "Enterprise",
+          "price": "Custom"
+        }
+      ]
+    },
+    "github_stars": 3530,
+    "slot": "observability",
+    "prominent": false,
+    "choose_if": [
+      "You debug multi-step agents and need trajectory replay",
+      "You want OSS tracing you can self-host",
+      "You need anomaly detection across many agent runs"
+    ],
+    "aliases": {
+      "npm": ["@lmnr-ai/lmnr"],
+      "pip": ["lmnr"],
+      "env_vars": ["LMNR_PROJECT_API_KEY"],
+      "config_files": []
+    },
+    "website_url": "https://laminar.sh",
+    "github_url": "https://github.com/lmnr-ai/lmnr",
+    "use_context": "app-infrastructure",
+    "added_at": "2026-11-28",
+    "scope": "ai-native",
+    "lifecycle_phases": ["observability", "eval"]
+  },
+  {
+    "id": "daytona",
+    "name": "Daytona",
+    "category": "mcp",
+    "tagline": "Stateful sandboxes for running AI-generated code",
+    "description": "Secure, stateful sandboxes for coding agents, data-analysis agents and RL workloads, with fast startup and usage-based billing. Its production codebase went private in June 2026, and the old AGPL repo is archived, so treat it as a commercial service.",
+    "type": "commercial",
+    "pricing": {
+      "free_tier": true,
+      "plans": [
+        {
+          "name": "Usage-based",
+          "price": "$0.0504/vCPU-hr + $0.0162/GiB-hr"
+        },
+        {
+          "name": "Enterprise",
+          "price": "Custom"
+        }
+      ]
+    },
+    "github_stars": null,
+    "slot": "mcp-infra",
+    "prominent": false,
+    "choose_if": [
+      "Your agent needs long-lived, stateful sandboxes rather than short-lived ones",
+      "You want low per-vCPU-hour pricing for heavy code execution",
+      "You're running RL or eval rollouts that execute code"
+    ],
+    "aliases": {
+      "npm": ["@daytonaio/sdk"],
+      "pip": ["daytona"],
+      "env_vars": ["DAYTONA_API_KEY"],
+      "config_files": []
+    },
+    "website_url": "https://www.daytona.io",
+    "github_url": null,
+    "use_context": "app-infrastructure",
+    "added_at": "2026-11-28",
+    "scope": "ai-native",
+    "lifecycle_phases": ["tools-mcp"],
+    "cost_model": {
+      "type": "usage_based",
+      "free_tier_limit": "signup credits",
+      "pricing_url": "https://www.daytona.io/pricing"
+    }
+  },
+  {
+    "id": "tavily",
+    "name": "Tavily",
+    "category": "browser-automation",
+    "tagline": "Search API that returns LLM-ready results with citations",
+    "description": "API-first web search for agents and RAG: it returns pre-scraped, ranked text chunks with citations instead of a list of links, plus extract and crawl endpoints. Nebius acquired Tavily in 2026 (closed in May), and it's being integrated into Nebius AI Cloud.",
+    "type": "commercial",
+    "pricing": {
+      "free_tier": true,
+      "plans": [
+        {
+          "name": "Free",
+          "price": "1,000 credits/mo"
+        },
+        {
+          "name": "Pay-as-you-go",
+          "price": "$0.008/credit"
+        },
+        {
+          "name": "Monthly",
+          "price": "$30–$500/mo"
+        }
+      ]
+    },
+    "github_stars": null,
+    "slot": "browser-automation",
+    "prominent": false,
+    "choose_if": [
+      "Your agent needs real-time web search with citations",
+      "You want results already chunked for an LLM context",
+      "You need a generous free tier to prototype"
+    ],
+    "aliases": {
+      "npm": ["@tavily/core"],
+      "pip": ["tavily-python"],
+      "env_vars": ["TAVILY_API_KEY"],
+      "config_files": []
+    },
+    "website_url": "https://www.tavily.com",
+    "github_url": null,
+    "use_context": "app-infrastructure",
+    "added_at": "2026-11-28",
+    "scope": "ai-native",
+    "lifecycle_phases": ["tools-mcp", "retrieval-memory"],
+    "cost_model": {
+      "type": "per_call",
+      "cost_per_call": 0.008,
+      "free_tier_limit": "1,000 credits/mo",
+      "pricing_url": "https://www.tavily.com/pricing"
+    }
+  },
+  {
+    "id": "exa",
+    "name": "Exa",
+    "category": "browser-automation",
+    "tagline": "Neural web search and research API for agents",
+    "description": "Embeddings-based web search API built for AI: semantic search, page contents, monitors and an async research agent (Exa Agent, June 2026). Pay-as-you-go per request, no subscription required.",
+    "type": "commercial",
+    "pricing": {
+      "free_tier": true,
+      "plans": [
+        {
+          "name": "Free",
+          "price": "1,000 requests/mo"
+        },
+        {
+          "name": "Search",
+          "price": "$4–$15 per 1k requests"
+        },
+        {
+          "name": "Contents",
+          "price": "$1 per 1k pages"
+        }
+      ]
+    },
+    "github_stars": null,
+    "slot": "browser-automation",
+    "prominent": false,
+    "choose_if": [
+      "You need meaning-based search rather than keyword search",
+      "You're building research or list-enrichment agents",
+      "You want per-request pricing with no plan commitment"
+    ],
+    "aliases": {
+      "npm": ["exa-js"],
+      "pip": ["exa-py"],
+      "env_vars": ["EXA_API_KEY"],
+      "config_files": []
+    },
+    "website_url": "https://exa.ai",
+    "github_url": null,
+    "use_context": "app-infrastructure",
+    "added_at": "2026-11-28",
+    "scope": "ai-native",
+    "lifecycle_phases": ["tools-mcp", "retrieval-memory"],
+    "cost_model": {
+      "type": "per_call",
+      "cost_per_call": 0.007,
+      "free_tier_limit": "1,000 requests/mo",
+      "pricing_url": "https://exa.ai/pricing"
+    }
+  },
+  {
+    "id": "ultravox",
+    "name": "Ultravox",
+    "category": "voice-ai",
+    "tagline": "Speech-native voice-agent API with open-weight models",
+    "description": "Realtime voice-agent platform built on Ultravox's speech-native models (audio goes straight into the LLM, with no separate STT step), with open-weight model releases. Flat per-minute pricing. Inworld acquired Ultravox in 2026.",
+    "type": "commercial",
+    "pricing": {
+      "free_tier": true,
+      "plans": [
+        {
+          "name": "Pay-as-you-go",
+          "price": "$0.05/min"
+        },
+        {
+          "name": "Pro",
+          "price": "$100/mo"
+        },
+        {
+          "name": "Enterprise",
+          "price": "Custom"
+        }
+      ]
+    },
+    "github_stars": 4588,
+    "slot": "voice-ai",
+    "prominent": false,
+    "choose_if": [
+      "You want lower latency than an STT → LLM → TTS pipeline",
+      "You prefer flat per-minute pricing",
+      "You're migrating off Hume EVI or another sunset voice API"
+    ],
+    "aliases": {
+      "npm": ["ultravox-client"],
+      "pip": ["ultravox-client"],
+      "env_vars": ["ULTRAVOX_API_KEY"],
+      "config_files": []
+    },
+    "website_url": "https://www.ultravox.ai",
+    "github_url": "https://github.com/fixie-ai/ultravox",
+    "use_context": "app-infrastructure",
+    "added_at": "2026-11-28",
+    "scope": "ai-native",
+    "lifecycle_phases": ["providers"],
+    "cost_model": {
+      "type": "per_call",
+      "free_tier_limit": "30 free minutes",
+      "pricing_url": "https://ultravox.ai/pricing"
+    }
+  },
+  {
+    "id": "dyad",
+    "name": "Dyad",
+    "category": "autonomous-agents",
+    "tagline": "Local, open-source alternative to Lovable/Bolt/v0",
+    "description": "Desktop app builder for macOS and Windows that generates full apps from chat, like Lovable or Bolt, but runs on your machine with your own model keys. Free and open source, with no vendor lock-in.",
+    "type": "oss",
+    "pricing": {
+      "free_tier": true,
+      "plans": [
+        {
+          "name": "Pro",
+          "price": "Optional paid tier"
+        }
+      ]
+    },
+    "github_stars": 22470,
+    "slot": "swe-agent",
+    "prominent": false,
+    "choose_if": [
+      "You want a prompt-to-app builder without a hosted subscription",
+      "You want to bring your own model keys (or local models)",
+      "You need your code to stay on your machine"
+    ],
+    "aliases": {
+      "npm": [],
+      "pip": [],
+      "env_vars": [],
+      "config_files": []
+    },
+    "website_url": "https://www.dyad.sh",
+    "github_url": "https://github.com/dyad-sh/dyad",
+    "use_context": "dev-productivity",
+    "added_at": "2026-11-28",
+    "scope": "ai-native",
+    "lifecycle_phases": ["coding", "design"]
+  },
+  {
+    "id": "claude-code-review",
+    "name": "Claude Code Review",
+    "category": "code-review-ai",
+    "tagline": "Multi-agent PR review from Anthropic",
+    "description": "Anthropic's PR review for Claude Code (research preview since March 2026). Each PR gets a team of agents that hunt for bugs in parallel, verify findings to cut false positives, and rank them by severity; bigger changes get more agents. Billed on token usage, averaging $15–25 per review. Available on Team and Enterprise plans.",
+    "type": "commercial",
+    "pricing": {
+      "free_tier": false,
+      "plans": [
+        {
+          "name": "Team / Enterprise",
+          "price": "Token-based, ~$15–25 per review"
+        }
+      ]
+    },
+    "github_stars": null,
+    "slot": "devops-automation",
+    "prominent": false,
+    "choose_if": [
+      "You want depth over speed: fewer, verified findings per PR",
+      "Your team already uses Claude Code on a Team or Enterprise plan",
+      "You can justify per-review cost on high-stakes PRs"
+    ],
+    "aliases": {
+      "npm": [],
+      "pip": [],
+      "env_vars": [],
+      "config_files": []
+    },
+    "website_url": "https://claude.com/resources/articles/code-review",
+    "github_url": null,
+    "use_context": "dev-productivity",
+    "added_at": "2026-11-28",
+    "scope": "ai-native",
+    "lifecycle_phases": ["code-review"],
+    "provider": "anthropic",
+    "cost_model": {
+      "type": "per_call",
+      "cost_per_call": 20,
+      "pricing_url": "https://claude.com/resources/articles/code-review"
+    }
   }
 ]

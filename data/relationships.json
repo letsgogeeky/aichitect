@@ -3,7 +3,7 @@
     "source": "cursor",
     "target": "windsurf",
     "type": "competes-with",
-    "how": "Both compete as AI-native VS Code forks. Cursor remains independent and ships chat/agent depth-first; Windsurf is now part of Cognition (acquired July 2025) and pairs an editor surface with the Devin background-agent platform.",
+    "how": "Both compete as AI-native VS Code forks. Cursor remains independent and ships chat/agent depth-first; Windsurf, now Devin Desktop, is part of Cognition (acquired July 2025) and pairs an editor surface with the Devin background-agent platform.",
     "achieves": "Choose Cursor for the most-iterated single-editor experience; Windsurf when you want a Cognition-stack IDE that can hand work off to Devin."
   },
   {
@@ -235,13 +235,6 @@
     "achieves": "Choose JetBrains AI Assistant for deep integration within JetBrains IDEs; Copilot for broader IDE support and GitHub-native workflows."
   },
   {
-    "source": "jetbrains-ai",
-    "target": "tabnine",
-    "type": "competes-with",
-    "how": "Both provide AI code completion. JetBrains AI Assistant is native to JetBrains IDEs and tightly coupled to JetBrains' refactor and inspection toolchain; Tabnine emphasises broad IDE support, on-prem deployment, and private code-trained models.",
-    "achieves": "Pick JetBrains AI Assistant for the native JetBrains experience; Tabnine when you need broad IDE support, air-gapped deployment, or private codebase-trained models."
-  },
-  {
     "source": "devin",
     "target": "cursor",
     "type": "competes-with",
@@ -341,20 +334,6 @@
     "achieves": "Choose GPT Pilot for cost control and OSS customization; Devin for a polished hands-off experience."
   },
   {
-    "source": "plandex",
-    "target": "aider",
-    "type": "competes-with",
-    "how": "Both terminal AI coding tools; Plandex focuses on multi-file planning, Aider on direct git diffs.",
-    "achieves": "Choose Plandex for large multi-file feature work; Aider for fast iterative git-integrated edits."
-  },
-  {
-    "source": "plandex",
-    "target": "litellm",
-    "type": "integrates-with",
-    "how": "Plandex accepts LiteLLM-proxied endpoints as its model backend, routing its multi-step planning to any provider.",
-    "achieves": "Model-agnostic long-horizon coding plans — use Claude for reasoning-heavy planning, cheaper models for mechanical steps."
-  },
-  {
     "source": "goose",
     "target": "mcp-sdk-ts",
     "type": "integrates-with",
@@ -367,13 +346,6 @@
     "type": "competes-with",
     "how": "Both open agentic coding CLIs with MCP support; differ on model agnosticism vs Claude Code depth.",
     "achieves": "Choose Goose for model-agnostic agentic tasks; Claude Code for deep Claude integration and coding."
-  },
-  {
-    "source": "crewai",
-    "target": "autogen",
-    "type": "competes-with",
-    "how": "Both orchestrate multi-agent systems; CrewAI is role-based and declarative, AutoGen is conversation-driven.",
-    "achieves": "Choose CrewAI for structured role-based crews; AutoGen for flexible conversational multi-agent patterns."
   },
   {
     "source": "crewai",
@@ -416,41 +388,6 @@
     "type": "integrates-with",
     "how": "CrewAI uses Anthropic's API via its Claude connector for agent reasoning with strong instruction following.",
     "achieves": "Claude-powered CrewAI agents with superior long-context reasoning for complex multi-step crew tasks."
-  },
-  {
-    "source": "autogen",
-    "target": "langchain",
-    "type": "commonly-paired-with",
-    "how": "AutoGen agents can call LangChain tools and chain components, bridging AutoGen's multi-agent coordination with LangChain's tool ecosystem.",
-    "achieves": "Multi-agent AutoGen conversations with access to LangChain's retrieval, memory, and third-party integrations."
-  },
-  {
-    "source": "autogen",
-    "target": "litellm",
-    "type": "integrates-with",
-    "how": "AutoGen accepts LiteLLM-proxied endpoints as model backends via its model_client configuration.",
-    "achieves": "Provider-flexible AutoGen agents — route different agent roles to different models through one LiteLLM config."
-  },
-  {
-    "source": "autogen",
-    "target": "langfuse",
-    "type": "integrates-with",
-    "how": "AutoGen emits OpenTelemetry traces that Langfuse captures, recording every agent message, tool call, and LLM interaction.",
-    "achieves": "Conversation-level observability across multi-agent AutoGen runs — trace which agent said what and at what token cost."
-  },
-  {
-    "source": "autogen",
-    "target": "openai-api",
-    "type": "integrates-with",
-    "how": "AutoGen calls OpenAI's API natively for agent reasoning, with full function calling and parallel agent support.",
-    "achieves": "GPT-4o-powered multi-agent conversations with structured tool use and concurrent agent execution."
-  },
-  {
-    "source": "autogen",
-    "target": "anthropic-api",
-    "type": "integrates-with",
-    "how": "AutoGen connects to Anthropic's API via LiteLLM or a direct connector for Claude-powered agent reasoning.",
-    "achieves": "Claude-powered AutoGen agents with strong instruction following across complex multi-agent handoffs."
   },
   {
     "source": "langgraph",
@@ -734,32 +671,11 @@
     "achieves": "Scalable, managed vector retrieval inside Haystack with no infrastructure to operate."
   },
   {
-    "source": "flowise",
-    "target": "langchain",
-    "type": "integrates-with",
-    "how": "Flowise is a visual no-code builder that generates and runs LangChain pipelines under the hood.",
-    "achieves": "LangChain-powered AI workflows built visually — accessible to non-engineers, exportable to LangChain code if needed."
-  },
-  {
-    "source": "flowise",
-    "target": "dify",
-    "type": "competes-with",
-    "how": "Both are low-code LLM app builders with visual editors; Flowise is OSS-deep, Dify has more UX polish.",
-    "achieves": "Choose Flowise for self-hosted OSS control; Dify for a more complete out-of-the-box experience."
-  },
-  {
     "source": "langflow",
     "target": "langchain",
     "type": "integrates-with",
     "how": "Langflow is a visual IDE for LangChain — drag-and-drop chains compile and execute as LangChain runnables.",
     "achieves": "Visual LangChain prototyping with full code export — explore pipeline architectures without writing chain boilerplate."
-  },
-  {
-    "source": "langflow",
-    "target": "flowise",
-    "type": "competes-with",
-    "how": "Both are visual LangChain pipeline builders; Langflow is DataStax-backed, Flowise is community-first OSS.",
-    "achieves": "Choose Langflow for enterprise support and DataStax integration; Flowise for lightweight self-hosting."
   },
   {
     "source": "dify",
@@ -1693,13 +1609,6 @@
     "achieves": "LLM-as-judge quality metrics powered by GPT-4o — structured, reproducible evaluation scores for any AI output."
   },
   {
-    "source": "vellum",
-    "target": "promptfoo",
-    "type": "competes-with",
-    "how": "Vellum is a full prompt management platform; Promptfoo is a dev-focused CLI for local prompt testing.",
-    "achieves": "Choose Vellum for a collaborative team prompt platform; Promptfoo for fast local CI-integrated prompt testing."
-  },
-  {
     "source": "promptlayer",
     "target": "langfuse",
     "type": "competes-with",
@@ -2095,13 +2004,6 @@
   },
   {
     "source": "rivet",
-    "target": "flowise",
-    "type": "competes-with",
-    "how": "Both are visual LLM pipeline editors; Rivet runs locally as a desktop app, Flowise is web-based.",
-    "achieves": "Choose Rivet for local visual debugging with TypeScript nodes; Flowise for web-accessible pipeline building."
-  },
-  {
-    "source": "rivet",
     "target": "langflow",
     "type": "competes-with",
     "how": "Both are visual AI pipeline editors; Rivet is a local desktop app, Langflow is web-hosted by DataStax.",
@@ -2113,20 +2015,6 @@
     "type": "integrates-with",
     "how": "Not Diamond can be layered over LiteLLM, adding intelligent task-based routing on top of LiteLLM's unified provider API.",
     "achieves": "Best-of-both: LiteLLM's provider coverage with Not Diamond's quality-driven routing."
-  },
-  {
-    "source": "martian",
-    "target": "litellm",
-    "type": "competes-with",
-    "how": "Both route LLM requests across providers; Martian dynamically picks the cheapest capable model automatically.",
-    "achieves": "Choose Martian for automatic cost-optimal routing; LiteLLM for explicit rule-based routing with full control."
-  },
-  {
-    "source": "unify-ai",
-    "target": "openrouter",
-    "type": "competes-with",
-    "how": "Both route across LLM providers; Unify AI-optimizes for cost/quality/latency, OpenRouter is developer-first.",
-    "achieves": "Choose Unify for AI-driven optimal model selection; OpenRouter for simple unified API access you control."
   },
   {
     "source": "cerebras",
@@ -2276,20 +2164,6 @@
     "achieves": "Choose TruLens for enterprise-scale eval with Snowflake; DeepEval for fast CI-integrated test suites."
   },
   {
-    "source": "humanloop",
-    "target": "vellum",
-    "type": "competes-with",
-    "how": "Both end-to-end LLM platforms with prompt management and evals; differ on fine-tuning vs workflow focus.",
-    "achieves": "Choose Humanloop for fine-tuning and model comparison; Vellum for workflow-focused prompt deployment."
-  },
-  {
-    "source": "humanloop",
-    "target": "promptlayer",
-    "type": "competes-with",
-    "how": "Humanloop is a full LLM platform with eval; PromptLayer is a lightweight prompt tracking layer.",
-    "achieves": "Choose Humanloop for a complete prompt-to-eval workflow; PromptLayer for simple prompt logging."
-  },
-  {
     "source": "inspect-ai",
     "target": "deepeval",
     "type": "competes-with",
@@ -2309,13 +2183,6 @@
     "type": "competes-with",
     "how": "Both agentic coding tools using frontier models; Amp is Sourcegraph codebase-aware, Claude Code is Anthropic-native.",
     "achieves": "Choose Amp for multi-repo codebase search; Claude Code for deep Claude-native agentic execution."
-  },
-  {
-    "source": "kodu-ai",
-    "target": "cline",
-    "type": "competes-with",
-    "how": "Both VS Code AI agents; Cline is OSS with model flexibility, Kodu is a managed platform with credits.",
-    "achieves": "Choose Cline for open-source model flexibility; Kodu for a managed platform with team features."
   },
   {
     "source": "codex-cli",
@@ -2676,13 +2543,6 @@
   },
   {
     "source": "galileo-eval",
-    "target": "humanloop",
-    "type": "competes-with",
-    "how": "Galileo specializes in hallucination detection; Humanloop emphasizes collaborative prompt iteration.",
-    "achieves": "Choose Galileo for hallucination and quality metrics; Humanloop for team-based collaborative prompt work."
-  },
-  {
-    "source": "galileo-eval",
     "target": "langchain",
     "type": "integrates-with",
     "how": "Galileo wraps LangChain callbacks to automatically capture chains, retrievals, and LLM calls.",
@@ -2752,39 +2612,11 @@
     "achieves": "PyTorch-native fine-tuning with the same vLLM deployment path as the broader HuggingFace ecosystem."
   },
   {
-    "source": "predibase",
-    "target": "vllm",
-    "type": "integrates-with",
-    "how": "Predibase LoRA adapters can be exported and served via vLLM multi-LoRA serving mode.",
-    "achieves": "Swap fine-tuned adapters at inference time without model reload overhead using vLLM."
-  },
-  {
-    "source": "predibase",
-    "target": "unsloth",
-    "type": "competes-with",
-    "how": "Predibase is a managed fine-tuning platform; Unsloth is OSS self-hosted with maximum training efficiency.",
-    "achieves": "Choose Predibase for managed fine-tuning and LoRA serving; Unsloth for self-hosted maximum-speed training."
-  },
-  {
-    "source": "elevenlabs",
-    "target": "playht",
-    "type": "competes-with",
-    "how": "Both generate realistic AI speech; ElevenLabs leads on voice cloning quality, PlayHT on voice catalog size.",
-    "achieves": "Choose ElevenLabs for highest-quality voice cloning; PlayHT for a broader voice library and lower pricing."
-  },
-  {
     "source": "elevenlabs",
     "target": "cartesia",
     "type": "competes-with",
     "how": "Cartesia specializes in real-time sub-100ms streaming; ElevenLabs leads on voice cloning quality.",
     "achieves": "Choose Cartesia for real-time streaming TTS in latency-critical apps; ElevenLabs for quality and cloning."
-  },
-  {
-    "source": "cartesia",
-    "target": "playht",
-    "type": "competes-with",
-    "how": "Cartesia focuses on ultra-low-latency streaming; PlayHT offers a large voice library and voice cloning.",
-    "achieves": "Choose Cartesia for real-time voice streaming; PlayHT for a large voice library and natural cloning."
   },
   {
     "source": "deepgram",
@@ -3277,27 +3109,6 @@
     "achieves": "Use Gemini in the editor without writing your own Gemini API client."
   },
   {
-    "source": "amazon-q-developer",
-    "target": "github-copilot",
-    "type": "competes-with",
-    "how": "Both are in-editor AI assistants. Amazon Q Developer is AWS's offering, integrated with AWS services and the AWS console. Copilot is GitHub's, integrated with GitHub workflows and GitHub Models.",
-    "achieves": "Choose Amazon Q Developer when your team is AWS-heavy and wants AWS-aware completions; Copilot when your team lives on GitHub."
-  },
-  {
-    "source": "amazon-q-developer",
-    "target": "gemini-code-assist",
-    "type": "competes-with",
-    "how": "Both are big-cloud in-editor AI assistants. Q Developer is AWS-aligned; Gemini Code Assist is Google-Cloud-aligned. The choice is usually downstream of which cloud the team already runs on.",
-    "achieves": "Pick the assistant that matches your cloud — Q Developer for AWS, Gemini Code Assist for Google Cloud."
-  },
-  {
-    "source": "amazon-q-developer",
-    "target": "anthropic-api",
-    "type": "integrates-with",
-    "how": "Amazon Q Developer's agent mode is powered by Claude under the hood via Amazon Bedrock — Claude is the model that drives the multi-step coding loop.",
-    "achieves": "Get Claude-powered agent coding inside an AWS-native developer experience without managing API keys yourself."
-  },
-  {
     "source": "augment-code",
     "target": "github-copilot",
     "type": "competes-with",
@@ -3338,34 +3149,6 @@
     "type": "integrates-with",
     "how": "Gemini CLI is a direct Gemini API client — completions, tool calls, and multimodal inputs all flow through Google's Gemini endpoint.",
     "achieves": "Use Gemini from the terminal without writing API client code."
-  },
-  {
-    "source": "jules",
-    "target": "devin",
-    "type": "competes-with",
-    "how": "Both are managed async SWE agents that run unattended on tickets and open PRs. Jules is Google's, tied to Gemini and to GitHub workflows. Devin is Cognition's flagship, paired with Windsurf and Cognition's broader stack.",
-    "achieves": "Choose Jules for a Google-Gemini-aligned async coding agent inside GitHub workflows; Devin for Cognition's stack with editor handoff."
-  },
-  {
-    "source": "jules",
-    "target": "claude-code",
-    "type": "competes-with",
-    "how": "Both run coding work but on different cadences. Jules is async — it queues work and returns PRs. Claude Code is synchronous — it runs interactively in your terminal. They are increasingly used together rather than instead.",
-    "achieves": "Choose Jules for overnight queueable work; Claude Code for live, interactive terminal work."
-  },
-  {
-    "source": "jules",
-    "target": "coderabbit",
-    "type": "commonly-paired-with",
-    "how": "Async SWE agents like Jules open PRs that need review at high volume; CodeRabbit auto-reviews them. The pairing is canonical for the 2026 async coding pattern.",
-    "achieves": "Close the loop on async agent-generated PRs with automated review before a human looks at them."
-  },
-  {
-    "source": "jules",
-    "target": "google-gemini-api",
-    "type": "integrates-with",
-    "how": "Jules is powered by Gemini under the hood — the underlying model that plans and executes the async coding tasks.",
-    "achieves": "Get a Gemini-powered async coding agent without wiring your own model client."
   },
   {
     "source": "strands-agents",
@@ -3495,13 +3278,6 @@
   },
   {
     "source": "microsoft-agent-framework",
-    "target": "autogen",
-    "type": "integrates-with",
-    "how": "Microsoft Agent Framework is the official successor to AutoGen — Microsoft publishes a migration path so existing AutoGen agents can move to Agent Framework with bounded changes.",
-    "achieves": "Migrate from AutoGen to Microsoft's supported production agent framework with a defined upgrade path."
-  },
-  {
-    "source": "microsoft-agent-framework",
     "target": "semantic-kernel",
     "type": "integrates-with",
     "how": "Microsoft Agent Framework merges Semantic Kernel and AutoGen into a single supported product. Existing Semantic Kernel applications have a documented migration path to Agent Framework.",
@@ -3614,13 +3390,6 @@
   },
   {
     "source": "anthropic-computer-use",
-    "target": "openai-operator",
-    "type": "competes-with",
-    "how": "Both are vision-based browsing and desktop-control agents from frontier labs. Anthropic Computer Use is Claude-powered with strong OSWorld benchmark numbers. OpenAI Operator (CUA) is OpenAI's, integrated into ChatGPT and exposed via API.",
-    "achieves": "Choose Anthropic Computer Use for Claude-native vision agents; OpenAI Operator for OpenAI-native vision agents inside the ChatGPT ecosystem."
-  },
-  {
-    "source": "anthropic-computer-use",
     "target": "browser-use",
     "type": "competes-with",
     "how": "Both control browsers but at different layers. Anthropic Computer Use is a vision-based universal GUI controller. Browser Use is OSS, DOM-driven, and Python-first — more reliable on standard web tasks but limited to browser DOMs.",
@@ -3641,39 +3410,11 @@
     "achieves": "Build vision-controlled agents directly from the Anthropic API without a separate runtime."
   },
   {
-    "source": "openai-operator",
-    "target": "openai-api",
-    "type": "integrates-with",
-    "how": "OpenAI Operator (CUA) is exposed via the OpenAI Responses API — clients drive it the same way they drive other OpenAI capabilities.",
-    "achieves": "Build vision-controlled OpenAI agents directly from the Responses API without a separate runtime."
-  },
-  {
-    "source": "hume-evi",
-    "target": "elevenlabs",
-    "type": "competes-with",
-    "how": "Both are TTS platforms. Hume EVI emphasises empathic, emotion-aware speech with sub-150ms TTFA. ElevenLabs emphasises voice cloning, broad language coverage, and the most-deployed managed TTS API.",
-    "achieves": "Choose Hume EVI for emotion-aware character or wellness products; ElevenLabs for broad voice cloning and the deepest production deployment."
-  },
-  {
-    "source": "hume-evi",
-    "target": "cartesia",
-    "type": "competes-with",
-    "how": "Both target low-latency TTS for real-time voice agents. Hume EVI emphasises empathic, emotion-aware synthesis. Cartesia emphasises ultra-low latency with its Sonic state-space architecture.",
-    "achieves": "Choose Hume EVI for emotion-aware speech; Cartesia for the absolute lowest-latency real-time TTS."
-  },
-  {
     "source": "github-copilot-coding-agent",
     "target": "devin",
     "type": "competes-with",
     "how": "Both are async SWE agents that pick up issues and open PRs. GitHub Copilot Coding Agent is first-party to GitHub and lives entirely inside GitHub Issues and PRs. Devin (Cognition) is a vendor-neutral managed platform with its own surface.",
     "achieves": "Choose GitHub Copilot Coding Agent when you live entirely in GitHub workflows; Devin for a vendor-neutral managed platform across providers."
-  },
-  {
-    "source": "github-copilot-coding-agent",
-    "target": "jules",
-    "type": "competes-with",
-    "how": "Both are async SWE agents tied to GitHub. Copilot Coding Agent is GitHub's first-party; Jules is Google's, Gemini-powered, also operating in the GitHub workflow.",
-    "achieves": "Pick the agent that matches your model alignment — Copilot Coding Agent for GitHub-native, Jules for Gemini-native async coding."
   },
   {
     "source": "github-copilot-coding-agent",
@@ -3872,10 +3613,241 @@
     "achieves": "Choose Tinker to avoid provisioning and managing training infrastructure yourself; Unsloth for maximum control and lower cost when you already have GPU capacity."
   },
   {
-    "source": "tinker",
-    "target": "predibase",
+    "source": "opencode",
+    "target": "claude-code",
     "type": "competes-with",
-    "how": "Both are managed fine-tuning platforms. Predibase (now part of Rubrik) targets enterprise LoRA fine-tuning and serving; Tinker targets research and frontier-lab-grade training on large open-weight models via a lower-level training-loop API.",
-    "achieves": "Choose Predibase for an enterprise-oriented managed fine-tune-and-serve pipeline; Tinker for lower-level control over the training loop itself."
+    "how": "Both are terminal-first coding agents with sub-agents, MCP and plan/build modes. OpenCode is MIT-licensed and model-agnostic; Claude Code is Anthropic's first-party agent, tuned for Claude models.",
+    "achieves": "Choose OpenCode for vendor freedom and local models; Claude Code for the tightest Claude integration."
+  },
+  {
+    "source": "opencode",
+    "target": "codex-cli",
+    "type": "competes-with",
+    "how": "Both are open-source terminal agents. Codex CLI is OpenAI-first, while OpenCode routes to any of 75+ providers.",
+    "achieves": "Pick by which model vendor you want to default to."
+  },
+  {
+    "source": "opencode",
+    "target": "ollama",
+    "type": "integrates-with",
+    "how": "OpenCode can point at Ollama's OpenAI-compatible endpoint to run open-weight coding models locally.",
+    "achieves": "A fully offline, zero-API-cost coding agent."
+  },
+  {
+    "source": "opencode",
+    "target": "openrouter",
+    "type": "integrates-with",
+    "how": "OpenRouter is a built-in OpenCode provider, so one key reaches hundreds of models.",
+    "achieves": "Swap models per task without managing many provider keys."
+  },
+  {
+    "source": "opencode",
+    "target": "context7",
+    "type": "commonly-paired-with",
+    "how": "Context7 MCP feeds OpenCode up-to-date library docs during generation.",
+    "achieves": "Fewer hallucinated APIs in generated code."
+  },
+  {
+    "source": "muse-code",
+    "target": "claude-code",
+    "type": "competes-with",
+    "how": "Both are terminal coding agents with background/async agents. Muse Code is priced far below Claude Code but runs only on Meta's Muse models.",
+    "achieves": "Choose Muse Code for price; Claude Code for model quality and ecosystem maturity."
+  },
+  {
+    "source": "muse-code",
+    "target": "meta-model-api",
+    "type": "integrates-with",
+    "how": "Muse Code runs on Muse Spark/Wonder through the Meta Model API and shares its token billing.",
+    "achieves": "One bill and one model family across your coding agent and your app."
+  },
+  {
+    "source": "kimi-code",
+    "target": "moonshot-kimi-api",
+    "type": "integrates-with",
+    "how": "Kimi Code runs on Kimi coding models, billed either through a Kimi membership or the Moonshot API.",
+    "achieves": "A first-party agent for Moonshot's models."
+  },
+  {
+    "source": "kimi-code",
+    "target": "claude-code",
+    "type": "competes-with",
+    "how": "Both are terminal agents that edit repos and spawn sub-agents. Kimi Code trades some peak quality for a much lower per-token price.",
+    "achieves": "A budget alternative for high-volume agentic coding."
+  },
+  {
+    "source": "meta-model-api",
+    "target": "openai-api",
+    "type": "competes-with",
+    "how": "Both are closed-weight frontier model APIs. Muse Wonder targets agent workloads and undercuts GPT-6 pricing.",
+    "achieves": "Another frontier option for price-sensitive agent workloads."
+  },
+  {
+    "source": "moonshot-kimi-api",
+    "target": "deepseek-api",
+    "type": "competes-with",
+    "how": "Both are Chinese-lab APIs for open-weight frontier models at low per-token prices.",
+    "achieves": "Benchmark both on your tasks; they leapfrog each other on price and quality."
+  },
+  {
+    "source": "qwen-api",
+    "target": "deepseek-api",
+    "type": "competes-with",
+    "how": "Both are low-cost Chinese-lab model APIs. Qwen4-Max adds a flat 1M-token context window.",
+    "achieves": "Choose Qwen for long-context work; DeepSeek for open-weight parity."
+  },
+  {
+    "source": "qwen-api",
+    "target": "openrouter",
+    "type": "integrates-with",
+    "how": "Qwen models are available through OpenRouter alongside the first-party Model Studio API.",
+    "achieves": "Try Qwen without an Alibaba Cloud account."
+  },
+  {
+    "source": "laminar",
+    "target": "langfuse",
+    "type": "competes-with",
+    "how": "Both are open-source LLM observability platforms. Laminar focuses on long-running agent trajectories and anomaly signals; Langfuse is broader, adding prompt management and datasets.",
+    "achieves": "Choose Laminar for agent debugging at scale; Langfuse for an all-round LLMOps platform."
+  },
+  {
+    "source": "laminar",
+    "target": "browser-use",
+    "type": "integrates-with",
+    "how": "Laminar auto-instruments Browser Use and similar agent frameworks to trace each step, with replay.",
+    "achieves": "See exactly where a browser agent went wrong."
+  },
+  {
+    "source": "laminar",
+    "target": "helicone",
+    "type": "competes-with",
+    "how": "Both are OSS observability tools, but Helicone is in maintenance mode since its Mintlify acquisition.",
+    "achieves": "Laminar is the actively developed choice for new projects."
+  },
+  {
+    "source": "daytona",
+    "target": "e2b",
+    "type": "competes-with",
+    "how": "Both run AI-generated code in isolated sandboxes. Daytona focuses on stateful, long-lived sandboxes at low per-vCPU-hour rates; E2B on fast, ephemeral code-interpreter sandboxes with an open-source SDK.",
+    "achieves": "Choose Daytona for long agent sessions; E2B for short code-interpreter calls."
+  },
+  {
+    "source": "daytona",
+    "target": "openhands",
+    "type": "integrates-with",
+    "how": "OpenHands can use Daytona sandboxes as its remote runtime for agent execution.",
+    "achieves": "Run coding agents remotely without managing Docker hosts."
+  },
+  {
+    "source": "tavily",
+    "target": "exa",
+    "type": "competes-with",
+    "how": "Both are search APIs built for agents. Tavily returns citation-ready chunks per query; Exa does semantic search plus research and monitor endpoints.",
+    "achieves": "Tavily for quick grounded answers; Exa for discovery and research workflows."
+  },
+  {
+    "source": "tavily",
+    "target": "langchain",
+    "type": "integrates-with",
+    "how": "Tavily ships a first-party LangChain tool and is LangChain's default web-search integration.",
+    "achieves": "Add web search to a LangChain or LangGraph agent in a few lines."
+  },
+  {
+    "source": "tavily",
+    "target": "firecrawl",
+    "type": "commonly-paired-with",
+    "how": "Tavily finds the relevant URLs and Firecrawl scrapes full pages when an agent needs more than snippets.",
+    "achieves": "Search and then deep-read, without building a crawler."
+  },
+  {
+    "source": "exa",
+    "target": "brave-search-mcp",
+    "type": "competes-with",
+    "how": "Both give agents web search. Brave uses an independent keyword index; Exa is embeddings-based semantic search.",
+    "achieves": "Brave for general queries; Exa when you need meaning-based retrieval."
+  },
+  {
+    "source": "exa",
+    "target": "vercel-ai-sdk",
+    "type": "integrates-with",
+    "how": "Exa is available as a tool in the Vercel AI SDK and over MCP.",
+    "achieves": "Web-grounded answers in a TypeScript AI app."
+  },
+  {
+    "source": "ultravox",
+    "target": "vapi",
+    "type": "integrates-with",
+    "how": "Vapi can use Ultravox as its speech-native model in place of a separate STT → LLM → TTS chain.",
+    "achieves": "Lower-latency phone agents on managed telephony."
+  },
+  {
+    "source": "ultravox",
+    "target": "elevenlabs",
+    "type": "competes-with",
+    "how": "Both offer realtime conversational voice agents. Ultravox is speech-native with open weights; ElevenLabs leads on voice quality and cloning.",
+    "achieves": "Ultravox for latency and price; ElevenLabs for voice fidelity."
+  },
+  {
+    "source": "ultravox",
+    "target": "pipecat",
+    "type": "integrates-with",
+    "how": "Pipecat has an Ultravox service, so you can drop a speech-native model into a Pipecat pipeline.",
+    "achieves": "Code-level control with a speech-to-speech model."
+  },
+  {
+    "source": "dyad",
+    "target": "lovable",
+    "type": "competes-with",
+    "how": "Both build full apps from chat. Dyad runs locally with your own keys; Lovable is a hosted SaaS with built-in backend and deployment.",
+    "achieves": "Dyad for privacy and zero subscription; Lovable for a managed, deploy-in-one-click experience."
+  },
+  {
+    "source": "dyad",
+    "target": "bolt-new",
+    "type": "competes-with",
+    "how": "Both are prompt-to-app builders. Bolt runs in the browser on StackBlitz; Dyad is a desktop app on your own machine.",
+    "achieves": "Pick by whether you want hosted convenience or local control."
+  },
+  {
+    "source": "dyad",
+    "target": "ollama",
+    "type": "integrates-with",
+    "how": "Dyad can use local Ollama models in place of cloud APIs.",
+    "achieves": "Build apps fully offline."
+  },
+  {
+    "source": "claude-code-review",
+    "target": "coderabbit",
+    "type": "competes-with",
+    "how": "Both review pull requests automatically. CodeRabbit is a per-seat subscription with fast line-level comments; Claude Code Review is token-billed and slower but deeper, with multi-agent verified findings.",
+    "achieves": "CodeRabbit for every PR; Claude Code Review for high-stakes changes."
+  },
+  {
+    "source": "claude-code-review",
+    "target": "claude-code",
+    "type": "integrates-with",
+    "how": "Code Review is part of Claude Code on Team and Enterprise plans and runs on the same models and settings.",
+    "achieves": "PR review from the same agent your team already codes with."
+  },
+  {
+    "source": "claude-code-review",
+    "target": "greptile",
+    "type": "competes-with",
+    "how": "Both reason over more than the diff. Greptile indexes the whole codebase; Claude Code Review sends parallel agents to explore and verify.",
+    "achieves": "Compare them on your own PRs; both target low false-positive rates."
+  },
+  {
+    "source": "microsoft-agent-framework",
+    "target": "semantic-kernel",
+    "type": "competes-with",
+    "how": "Microsoft Agent Framework is Semantic Kernel's official successor; Microsoft publishes a migration guide.",
+    "achieves": "Use Agent Framework for new projects; migrate SK workloads over time."
+  },
+  {
+    "source": "github-copilot-coding-agent",
+    "target": "google-antigravity",
+    "type": "competes-with",
+    "how": "With Jules shut down, Antigravity is Google's home for async coding agents, competing with Copilot's issue-to-PR agent.",
+    "achieves": "Pick by IDE and model ecosystem."
   }
 ]
