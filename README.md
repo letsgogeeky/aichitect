@@ -87,17 +87,17 @@ Generates a structured argument for a given stack you can share with a teammate 
 
 ## Tech Stack
 
-| Layer       | Technology                                                                                |
-| ----------- | ----------------------------------------------------------------------------------------- |
-| Framework   | Next.js 16 (App Router, Turbopack)                                                        |
-| Language    | TypeScript · React 19                                                                     |
-| 2D graph    | React Flow v11 + dagre + ELK                                                              |
-| 3D graph    | react-force-graph-3d + Three.js                                                           |
-| Styling     | Tailwind CSS v4                                                                           |
-| Data layer  | Supabase Postgres (auth + tool events) · static JSON                                      |
-| AI features | Google AI (`@google/generative-ai`) for Roast and Genome Challenge                        |
-| Activity    | Cloudflare cron triggers → health sync (nightly), benchmarks (weekly), incidents (hourly) |
-| Dev runtime | Docker + Docker Compose                                                                   |
+| Layer       | Technology                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| Framework   | Next.js 16 (App Router, Turbopack)                                                          |
+| Language    | TypeScript · React 19                                                                       |
+| 2D graph    | React Flow v11 + dagre + ELK                                                                |
+| 3D graph    | react-force-graph-3d + Three.js                                                             |
+| Styling     | Tailwind CSS v4                                                                             |
+| Data layer  | Static JSON catalog · Cloudflare D1 (signals, events, users) via Drizzle · Auth.js + GitHub |
+| AI features | Google AI (`@google/generative-ai`) for Roast and Genome Challenge                          |
+| Activity    | Cloudflare cron triggers → health sync (nightly), benchmarks (weekly), incidents (hourly)   |
+| Dev runtime | Docker + Docker Compose                                                                     |
 
 ## Getting Started
 
@@ -131,16 +131,16 @@ make test             # Run Vitest suite
 make check            # lint + typecheck + test in one shot
 make sync-counts      # Sync tool/category/stack counts in README + CLAUDE.md
 make seed-validate    # Validate JSON data integrity without a DB
-make db-push-local    # Apply pending migrations to local Postgres
-make db-push          # Promote verified migrations to remote Supabase
-make db-migrate name=X  # Scaffold a new migration file
+make db-generate name=X  # Generate a D1 migration from lib/db/schema.ts
+make db-migrate-local    # Apply pending migrations to the local D1
+make db-migrate          # Apply pending migrations to production D1 (host)
 ```
 
 ## Project structure
 
 ```
 app/
-  page.tsx           landing page (hero, view cards, live signals, footer)
+  page.tsx           landing page (search, intents, stacks, catalog changes)
   explore/           graph view (2D grid / swimlanes / 3D)
   stacks/            33 mission-driven stacks across 5 clusters
   builder/           pick-per-slot stack builder
@@ -177,9 +177,9 @@ hooks/
   useBuilderState · useComparisonMode · useUser · useIsMobile
 scripts/
   sync-counts.mjs    patches hardcoded counts in README + CLAUDE.md
-  seed-db.ts         seed remote Supabase (idempotent upsert)
-  seed-db-local.ts   seed local Docker Postgres
-supabase/migrations/ DB schema history
+  validate-data.ts   data/*.json integrity checks (make seed-validate)
+lib/db/schema.ts     D1 schema (Drizzle) — runtime data only, never the catalog
+drizzle/             D1 migrations
 ```
 
 See [`CLAUDE.md`](CLAUDE.md) for the architectural deep-dive (edge-runtime rules, data integrity constraints, type-system contracts).

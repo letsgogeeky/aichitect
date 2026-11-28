@@ -6,7 +6,7 @@
  * points, kill conditions, rate-limit ceilings, and a bottleneck verdict.
  *
  * The engine is pure: callers pass in the tool catalog. The /simulate
- * page loads tools from Supabase and runs simulate() entirely client-side
+ * page loads tools (catalog + live signals) and runs simulate() entirely client-side
  * so sliders update results instantly.
  */
 

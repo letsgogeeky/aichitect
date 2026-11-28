@@ -1,12 +1,12 @@
 import { ImageResponse } from "next/og";
-import { supabase } from "@/lib/db.server";
+import { getEventById } from "@/lib/data/tools";
 import { getCategoryColor, CATEGORIES, type CategoryId, type ToolEventType } from "@/lib/types";
 import { SITE_HOST } from "@/lib/constants";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Node.js runtime (not edge) — needed to query Supabase for event data.
+// Reads the event from D1 at request time.
 
 type Props = { params: Promise<{ eventId: string }> };
 
@@ -71,31 +71,19 @@ export default async function Image({ params }: Props) {
     { ...size }
   );
 
-  if (!supabase) return fallback;
-
-  const { data, error } = await supabase
-    .from("tool_events")
-    .select("id, tool_id, type, detected_at, metadata, tools!inner(name, category)")
-    .eq("id", eventId)
-    .single();
-
-  if (error || !data) return fallback;
-
-  const toolRaw = data.tools as unknown as
-    | { name: string; category: string }[]
-    | { name: string; category: string };
-  const tool = Array.isArray(toolRaw) ? toolRaw[0] : toolRaw;
+  const data = await getEventById(eventId);
+  if (!data) return fallback;
 
   const type = data.type as ToolEventType;
-  const metadata = (data.metadata ?? {}) as Meta;
-  const category = tool.category as CategoryId;
+  const metadata = data.metadata as Meta;
+  const category = data.tool_category;
   const catLabel = CATEGORIES.find((c) => c.id === category)?.label ?? category;
   const catColor = getCategoryColor(category);
   const eventColor = EVENT_TYPE_COLOR[type] ?? "#7c6bff";
   const eventLabel = EVENT_TYPE_LABEL[type] ?? type;
   const summaryLine = eventSummaryLine(type, metadata);
 
-  const detectedDate = new Date(data.detected_at as string).toLocaleDateString("en-US", {
+  const detectedDate = new Date(data.detected_at).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -234,7 +222,7 @@ export default async function Image({ params }: Props) {
               marginBottom: 18,
             }}
           >
-            {tool.name}
+            {data.tool_name}
           </div>
 
           {/* Event summary line */}

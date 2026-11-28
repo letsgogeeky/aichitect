@@ -11,13 +11,10 @@
 #   scripts/deploy.sh -y            # skip the confirmation prompt
 #   scripts/deploy.sh --skip-checks # skip make check (not recommended)
 #
-# Requires on the host: `wrangler` logged in (or CLOUDFLARE_API_TOKEN set),
-# and .env.local with NEXT_PUBLIC_POSTGRES_SUPABASE_URL /
-# NEXT_PUBLIC_POSTGRES_SUPABASE_ANON_KEY -- `next build` reads .env.local
-# itself and inlines NEXT_PUBLIC_* values into the client bundle, so a build
-# without them ships a site whose browser-side Supabase calls all fail.
-# Runtime secrets (service role key, CRON_SECRET, ...) are Worker secrets
-# (`wrangler secret put`), not read from here.
+# Requires on the host: `wrangler` logged in (or CLOUDFLARE_API_TOKEN set).
+# Runtime secrets (AUTH_*, CRON_SECRET, GITHUB_TOKEN, ...) are Worker secrets
+# (`wrangler secret put`), not read from here. Pending D1 migrations are
+# applied to production before the new code goes live.
 
 set -euo pipefail
 
@@ -36,13 +33,6 @@ for arg in "$@"; do
       exit 1
       ;;
   esac
-done
-
-for var in NEXT_PUBLIC_POSTGRES_SUPABASE_URL NEXT_PUBLIC_POSTGRES_SUPABASE_ANON_KEY; do
-  if ! grep -q "^$var=..*" .env.local 2>/dev/null; then
-    echo "error: $var missing or empty in .env.local (see .env.example)" >&2
-    exit 1
-  fi
 done
 
 echo "== Git state =="
@@ -83,6 +73,9 @@ rm -rf .next .open-next
 
 echo "== opennextjs-cloudflare build (runs next build) =="
 NODE_ENV=production npx opennextjs-cloudflare build
+
+echo "== D1 migrations (production) =="
+npx wrangler d1 migrations apply aichitect --remote
 
 echo "== wrangler deploy =="
 npx wrangler deploy

@@ -18,6 +18,14 @@ export interface SavedStack {
 export interface ToolUsageSummary {
   count: number;
   avatars: { github_username: string; avatar_url: string | null }[];
+  /** Whether the signed-in viewer marked this tool as used (false when signed out). */
+  used: boolean;
+}
+
+export interface ProductionUsageSummary {
+  count: number;
+  /** Whether the signed-in viewer reported this stack/tool set as in production. */
+  reported: boolean;
 }
 
 export interface FeedEvent {

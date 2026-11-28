@@ -8,7 +8,7 @@ import { IconGitHub } from "@/components/icons";
 export default function ProfileRedirectPage() {
   const router = useRouter();
   const { user, loading, signIn } = useUser();
-  const username = user?.user_metadata?.user_name as string | undefined;
+  const username = user?.githubUsername;
 
   useEffect(() => {
     if (loading || !username) return;

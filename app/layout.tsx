@@ -1,3 +1,4 @@
+import { SessionProvider } from "next-auth/react";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -120,12 +121,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className={inter.className}>
         <PostHogProvider>
-          <WalkthroughProvider>
-            <SuggestToolProvider>
-              <Navbar counts={counts} />
-              {children}
-            </SuggestToolProvider>
-          </WalkthroughProvider>
+          <SessionProvider>
+            <WalkthroughProvider>
+              <SuggestToolProvider>
+                <Navbar counts={counts} />
+                {children}
+              </SuggestToolProvider>
+            </WalkthroughProvider>
+          </SessionProvider>
         </PostHogProvider>
       </body>
     </html>

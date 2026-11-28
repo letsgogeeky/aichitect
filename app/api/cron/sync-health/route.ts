@@ -1,7 +1,9 @@
 export const dynamic = "force-dynamic";
 
 import { createHash } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
+import { and, desc, eq, lte, sql } from "drizzle-orm";
+import { getDb, schema, type Db } from "@/lib/db";
+import { getTools } from "@/lib/data/tools";
 import { fetchToolGitHubData, type GitHubToolData } from "@/lib/github";
 import { selectCrossedMilestones } from "@/lib/healthMilestones";
 import type { CostModel, Pricing } from "@/lib/types";
@@ -58,20 +60,6 @@ function computePricingDiff(
   return diff;
 }
 
-function getServiceClient() {
-  const url = process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_URL;
-  const key = process.env.POSTGRES_SUPABASE_SERVICE_ROLE_KEY;
-  if (!url) {
-    console.error("[sync-health] Missing env var: NEXT_PUBLIC_POSTGRES_SUPABASE_URL");
-    return null;
-  }
-  if (!key) {
-    console.error("[sync-health] Missing env var: POSTGRES_SUPABASE_SERVICE_ROLE_KEY");
-    return null;
-  }
-  return createClient(url, key);
-}
-
 function computeHealthScore(data: GitHubToolData, prevStars: number | null): number {
   if (data.archived) return 0;
 
@@ -108,16 +96,24 @@ function computeHealthScore(data: GitHubToolData, prevStars: number | null): num
   return Math.min(100, Math.max(0, recency + momentum + issueScore + forksScore));
 }
 
+async function insertEvent(db: Db, event: typeof schema.toolEvents.$inferInsert, label: string) {
+  try {
+    await db.insert(schema.toolEvents).values(event);
+    return true;
+  } catch (err) {
+    console.error(`[sync-health] ✗ ${label} — ${event.type} event failed:`, err);
+    return false;
+  }
+}
+
 export async function GET(request: Request) {
   const authHeader = request.headers.get("Authorization");
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const db = getServiceClient();
-  if (!db) {
-    return Response.json({ error: "Supabase not configured" }, { status: 500 });
-  }
+  const db = getDb();
+  if (!db) return Response.json({ error: "D1 binding (DB) unavailable" }, { status: 500 });
 
   if (!process.env.GITHUB_TOKEN) {
     console.warn(
@@ -127,16 +123,13 @@ export async function GET(request: Request) {
 
   const startTime = Date.now();
   const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const { toolSnapshots: snap, toolEvents: ev, toolPricingHistory: ph } = schema;
 
-  const { data: tools, error: toolsError } = await db
-    .from("tools")
-    .select("id, name, github_url, health_score, is_stale")
-    .not("github_url", "is", null)
-    .or(`last_synced_at.is.null,last_synced_at.lt.${oneHourAgo}`);
-
-  if (toolsError || !tools) {
-    return Response.json({ error: "Failed to fetch tools" }, { status: 500 });
-  }
+  // Catalog tools with live signals overlaid; skip ones synced in the last hour.
+  const allTools = await getTools();
+  const tools = allTools.filter(
+    (t) => t.github_url && (!t.last_synced_at || t.last_synced_at < oneHourAgo)
+  );
 
   console.log(`[sync-health] Starting run — ${tools.length} tools with GitHub URLs`);
 
@@ -146,16 +139,11 @@ export async function GET(request: Request) {
   let eventsWritten = 0;
 
   for (const tool of tools) {
-    if (!tool.github_url) {
-      skipped++;
-      continue;
-    }
-
     const {
       data: ghData,
       error: fetchError,
       rateLimitRemaining,
-    } = await fetchToolGitHubData(tool.github_url);
+    } = await fetchToolGitHubData(tool.github_url!);
 
     if (fetchError === "rate_limited") {
       console.error(
@@ -166,7 +154,7 @@ export async function GET(request: Request) {
 
     if (fetchError === "unauthorized") {
       console.error(
-        `[sync-health] ✗ GITHUB_TOKEN rejected (401) on first call — aborting run. Rotate the PAT in Vercel and redeploy.`
+        `[sync-health] ✗ GITHUB_TOKEN rejected (401) on first call — aborting run. Rotate the PAT with \`wrangler secret put GITHUB_TOKEN\`.`
       );
       return Response.json(
         { error: "github_token_unauthorized", processed, skipped, errors },
@@ -182,25 +170,23 @@ export async function GET(request: Request) {
       continue;
     }
 
-    // Find snapshot closest to 30 days ago for stars momentum + archived baseline
+    // Snapshot closest to 30 days ago (stars momentum) and the most recent one
+    // (star milestone crossings).
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-    const { data: prevSnapshot } = await db
-      .from("tool_snapshots")
-      .select("stars")
-      .eq("tool_id", tool.id)
-      .lte("recorded_at", thirtyDaysAgo)
-      .order("recorded_at", { ascending: false })
-      .limit(1)
-      .single();
-
-    // Most recent snapshot (any age) — used for star milestone crossing detection
-    const { data: latestSnapshot } = await db
-      .from("tool_snapshots")
-      .select("stars")
-      .eq("tool_id", tool.id)
-      .order("recorded_at", { ascending: false })
-      .limit(1)
-      .single();
+    const [[prevSnapshot], [latestSnapshot]] = await Promise.all([
+      db
+        .select({ stars: snap.stars })
+        .from(snap)
+        .where(and(eq(snap.tool_id, tool.id), lte(snap.recorded_at, thirtyDaysAgo)))
+        .orderBy(desc(snap.recorded_at))
+        .limit(1),
+      db
+        .select({ stars: snap.stars })
+        .from(snap)
+        .where(eq(snap.tool_id, tool.id))
+        .orderBy(desc(snap.recorded_at))
+        .limit(1),
+    ]);
 
     const prevStars = prevSnapshot?.stars ?? null;
     const starsDelta = prevStars !== null ? ghData.stars - prevStars : null;
@@ -216,133 +202,124 @@ export async function GET(request: Request) {
     // Health score change (≥10 point swing)
     const oldScore = tool.health_score ?? null;
     if (oldScore !== null && Math.abs(healthScore - oldScore) >= 10) {
-      const { error: eventError } = await db.from("tool_events").insert({
-        tool_id: tool.id,
-        type: "health_score_change",
-        metadata: {
-          old_score: oldScore,
-          new_score: healthScore,
-          delta: healthScore - oldScore,
-          stars_delta: starsDelta,
-          days_since_commit: Math.floor(daysSinceCommit),
-          was_stale: tool.is_stale ?? false,
-          is_stale: isStale,
+      const ok = await insertEvent(
+        db,
+        {
+          tool_id: tool.id,
+          type: "health_score_change",
+          metadata: {
+            old_score: oldScore,
+            new_score: healthScore,
+            delta: healthScore - oldScore,
+            stars_delta: starsDelta,
+            days_since_commit: Math.floor(daysSinceCommit),
+            was_stale: tool.is_stale ?? false,
+            is_stale: isStale,
+          },
         },
-      });
-      if (eventError) {
-        console.error(
-          `[sync-health] ✗ ${tool.name} — health_score_change event failed: ${eventError.message}`
-        );
-      } else {
-        eventsWritten++;
-      }
+        tool.name
+      );
+      if (ok) eventsWritten++;
     }
 
     // Stale transition (false → true)
     if (!tool.is_stale && isStale) {
-      const { error: eventError } = await db.from("tool_events").insert({
-        tool_id: tool.id,
-        type: "stale_transition",
-        metadata: {
-          archived: ghData.archived,
-          days_since_commit: Math.floor(daysSinceCommit),
+      const ok = await insertEvent(
+        db,
+        {
+          tool_id: tool.id,
+          type: "stale_transition",
+          metadata: { archived: ghData.archived, days_since_commit: Math.floor(daysSinceCommit) },
         },
-      });
-      if (eventError) {
-        console.error(
-          `[sync-health] ✗ ${tool.name} — stale_transition event failed: ${eventError.message}`
-        );
-      } else {
+        tool.name
+      );
+      if (ok) {
         eventsWritten++;
         console.log(`[sync-health] ⚠ ${tool.name} — stale transition detected`);
       }
     }
 
-    // Archived transition — only fire once ever; use maybeSingle to reliably detect prior event
-    const { data: existingArchiveEvent } = ghData.archived
-      ? await db
-          .from("tool_events")
-          .select("id")
-          .eq("tool_id", tool.id)
-          .eq("type", "archived_detected")
-          .limit(1)
-          .maybeSingle()
-      : { data: null };
-    if (ghData.archived && !existingArchiveEvent) {
-      const { error: eventError } = await db.from("tool_events").insert({
-        tool_id: tool.id,
-        type: "archived_detected",
-        metadata: {},
-      });
-      if (eventError) {
-        console.error(
-          `[sync-health] ✗ ${tool.name} — archived_detected event failed: ${eventError.message}`
+    // Archived transition — only fire once ever
+    if (ghData.archived) {
+      const [existing] = await db
+        .select({ id: ev.id })
+        .from(ev)
+        .where(and(eq(ev.tool_id, tool.id), eq(ev.type, "archived_detected")))
+        .limit(1);
+      if (!existing) {
+        const ok = await insertEvent(
+          db,
+          { tool_id: tool.id, type: "archived_detected", metadata: {} },
+          tool.name
         );
-      } else {
-        eventsWritten++;
-        console.log(`[sync-health] 🗄 ${tool.name} — archived on GitHub`);
-      }
-    }
-
-    // Star milestone crossings — fire once per milestone, using most recent snapshot as baseline.
-    // Batched into a single insert per tool so a fast-grower crossing 3 milestones in one run is
-    // one round-trip, not three.
-    const prevLatestStars = latestSnapshot?.stars ?? null;
-    const crossedMilestones = selectCrossedMilestones(prevLatestStars, ghData.stars);
-    const milestoneRows = crossedMilestones.map((milestone) => ({
-      tool_id: tool.id,
-      type: "star_milestone" as const,
-      metadata: { milestone, stars: ghData.stars },
-    }));
-    if (milestoneRows.length > 0) {
-      const { error: eventError } = await db.from("tool_events").insert(milestoneRows);
-      if (eventError) {
-        console.error(
-          `[sync-health] ✗ ${tool.name} — star_milestone batch failed: ${eventError.message}`
-        );
-      } else {
-        eventsWritten += milestoneRows.length;
-        for (const row of milestoneRows) {
-          console.log(
-            `[sync-health] ⭐ ${tool.name} — crossed ${row.metadata.milestone.toLocaleString()} stars`
-          );
+        if (ok) {
+          eventsWritten++;
+          console.log(`[sync-health] 🗄 ${tool.name} — archived on GitHub`);
         }
       }
     }
 
-    // ── Snapshot insert ────────────────────────────────────────────────────
-
-    const { error: snapshotError } = await db.from("tool_snapshots").insert({
-      tool_id: tool.id,
-      stars: ghData.stars,
-      last_commit_at: ghData.last_commit_at,
-      open_issues: ghData.open_issues,
-      forks: ghData.forks,
-      archived: ghData.archived,
-      health_score: healthScore,
-      stars_delta: starsDelta,
-    });
-
-    if (snapshotError) {
-      console.error(
-        `[sync-health] ✗ ${tool.name} — snapshot insert failed: ${snapshotError.message}`
-      );
-      errors++;
-      continue;
+    // Star milestone crossings — fire once per milestone, using the most recent
+    // snapshot as baseline. One batched insert per tool.
+    const crossedMilestones = selectCrossedMilestones(latestSnapshot?.stars ?? null, ghData.stars);
+    if (crossedMilestones.length > 0) {
+      try {
+        await db.insert(ev).values(
+          crossedMilestones.map((milestone) => ({
+            tool_id: tool.id,
+            type: "star_milestone",
+            metadata: { milestone, stars: ghData.stars },
+          }))
+        );
+        eventsWritten += crossedMilestones.length;
+        for (const m of crossedMilestones) {
+          console.log(`[sync-health] ⭐ ${tool.name} — crossed ${m.toLocaleString()} stars`);
+        }
+      } catch (err) {
+        console.error(`[sync-health] ✗ ${tool.name} — star_milestone batch failed:`, err);
+      }
     }
 
-    const { error: updateError } = await db
-      .from("tools")
-      .update({
-        health_score: healthScore,
-        last_synced_at: now,
-        is_stale: isStale,
-        stars_delta: starsDelta,
-      })
-      .eq("id", tool.id);
+    // ── Snapshot + signals ─────────────────────────────────────────────────
 
-    if (updateError) {
-      console.error(`[sync-health] ✗ ${tool.name} — tool update failed: ${updateError.message}`);
+    try {
+      await db.batch([
+        db.insert(snap).values({
+          tool_id: tool.id,
+          stars: ghData.stars,
+          last_commit_at: ghData.last_commit_at,
+          open_issues: ghData.open_issues,
+          forks: ghData.forks,
+          archived: ghData.archived,
+          health_score: healthScore,
+          stars_delta: starsDelta,
+        }),
+        db
+          .insert(schema.toolSignals)
+          .values({
+            tool_id: tool.id,
+            github_stars: ghData.stars,
+            stars_delta: starsDelta,
+            health_score: healthScore,
+            is_stale: isStale,
+            repo_archived: ghData.archived,
+            last_synced_at: now,
+          })
+          .onConflictDoUpdate({
+            target: schema.toolSignals.tool_id,
+            set: {
+              github_stars: ghData.stars,
+              stars_delta: starsDelta,
+              health_score: healthScore,
+              is_stale: isStale,
+              repo_archived: ghData.archived,
+              last_synced_at: now,
+              updated_at: now,
+            },
+          }),
+      ]);
+    } catch (err) {
+      console.error(`[sync-health] ✗ ${tool.name} — snapshot/signals write failed:`, err);
       errors++;
       continue;
     }
@@ -360,113 +337,101 @@ export async function GET(request: Request) {
   }
 
   // ── Pricing change detection ──────────────────────────────────────────────
+  // Pricing comes from the catalog JSON (cost_model overlaid with live
+  // benchmark prices); the last-seen hash lives in tool_signals.
 
-  const { data: allTools, error: allToolsError } = await db
-    .from("tools")
-    .select("id, name, pricing, cost_model, pricing_hash");
+  const hashes = new Map(
+    (
+      await db
+        .select({
+          tool_id: schema.toolSignals.tool_id,
+          pricing_hash: schema.toolSignals.pricing_hash,
+        })
+        .from(schema.toolSignals)
+    ).map((r) => [r.tool_id, r.pricing_hash])
+  );
 
   let pricingChecked = 0;
   let pricingChanged = 0;
 
-  if (allToolsError || !allTools) {
-    console.error(`[sync-health] pricing check — failed to fetch tools: ${allToolsError?.message}`);
-  } else {
-    for (const tool of allTools) {
-      // Hash covers both fields — any change to pricing tiers or cost model triggers an event
-      const newHash = createHash("sha256")
-        .update(JSON.stringify({ pricing: tool.pricing, cost_model: tool.cost_model ?? null }))
-        .digest("hex");
+  for (const tool of allTools) {
+    const costModel = tool.cost_model ?? null;
+    // Hash covers both fields — any change to pricing tiers or cost model triggers an event
+    const newHash = createHash("sha256")
+      .update(JSON.stringify({ pricing: tool.pricing, cost_model: costModel }))
+      .digest("hex");
+    const oldHash = hashes.get(tool.id) ?? null;
 
-      if (tool.pricing_hash === null) {
+    try {
+      if (oldHash === null) {
         // First sight — bank the baseline snapshot in history (no diff, no event)
         // so trend queries always have a t=0 point.
-        await db.from("tool_pricing_history").insert({
-          tool_id: tool.id,
-          pricing: tool.pricing,
-          cost_model: tool.cost_model ?? null,
-          pricing_hash: newHash,
-          diff: null,
-        });
-        await db.from("tools").update({ pricing_hash: newHash }).eq("id", tool.id);
-        pricingChecked++;
-        continue;
-      }
-
-      if (tool.pricing_hash !== newHash) {
-        // Fetch the last history row to use as the "old" baseline for the diff.
-        // Falls back to the previous pricing_change event for tools that pre-date
-        // tool_pricing_history (one-time legacy path).
-        const { data: prevHistory } = await db
-          .from("tool_pricing_history")
-          .select("pricing, cost_model")
-          .eq("tool_id", tool.id)
-          .order("recorded_at", { ascending: false })
-          .limit(1)
-          .single();
-
-        let oldPricing: Pricing | null = prevHistory?.pricing ?? null;
-        let oldCostModel: CostModel | null = prevHistory?.cost_model ?? null;
-        if (oldPricing === null) {
-          const { data: prevPricingEvent } = await db
-            .from("tool_events")
-            .select("metadata")
-            .eq("tool_id", tool.id)
-            .eq("type", "pricing_change")
-            .order("detected_at", { ascending: false })
-            .limit(1)
-            .single();
-          oldPricing = prevPricingEvent?.metadata?.new_pricing ?? null;
-          oldCostModel = prevPricingEvent?.metadata?.new_cost_model ?? null;
-        }
-
-        const diff = computePricingDiff(
-          oldPricing,
-          tool.pricing,
-          oldCostModel,
-          tool.cost_model ?? null
-        );
-
-        const { error: eventError } = await db.from("tool_events").insert({
-          tool_id: tool.id,
-          type: "pricing_change",
-          old_hash: tool.pricing_hash,
-          new_hash: newHash,
-          metadata: {
-            old_pricing: oldPricing,
-            new_pricing: tool.pricing,
-            old_cost_model: oldCostModel,
-            new_cost_model: tool.cost_model ?? null,
-            diff,
-          },
-        });
-
-        if (eventError) {
-          console.error(
-            `[sync-health] pricing ✗ ${tool.name} — event insert failed: ${eventError.message}`
-          );
-        } else {
-          // Bank the new snapshot in history alongside the event.
-          await db.from("tool_pricing_history").insert({
+        await db.batch([
+          db.insert(ph).values({
             tool_id: tool.id,
             pricing: tool.pricing,
-            cost_model: tool.cost_model ?? null,
+            cost_model: costModel,
+            pricing_hash: newHash,
+            diff: null,
+          }),
+          db
+            .insert(schema.toolSignals)
+            .values({ tool_id: tool.id, pricing_hash: newHash })
+            .onConflictDoUpdate({
+              target: schema.toolSignals.tool_id,
+              set: { pricing_hash: newHash },
+            }),
+        ]);
+      } else if (oldHash !== newHash) {
+        const [prevHistory] = await db
+          .select({ pricing: ph.pricing, cost_model: ph.cost_model })
+          .from(ph)
+          .where(eq(ph.tool_id, tool.id))
+          .orderBy(desc(ph.recorded_at))
+          .limit(1);
+        const oldPricing = (prevHistory?.pricing as Pricing | undefined) ?? null;
+        const oldCostModel = (prevHistory?.cost_model as CostModel | undefined) ?? null;
+        const diff = computePricingDiff(oldPricing, tool.pricing, oldCostModel, costModel);
+
+        await db.batch([
+          db.insert(ev).values({
+            tool_id: tool.id,
+            type: "pricing_change",
+            old_hash: oldHash,
+            new_hash: newHash,
+            metadata: {
+              old_pricing: oldPricing,
+              new_pricing: tool.pricing,
+              old_cost_model: oldCostModel,
+              new_cost_model: costModel,
+              diff,
+            },
+          }),
+          db.insert(ph).values({
+            tool_id: tool.id,
+            pricing: tool.pricing,
+            cost_model: costModel,
             pricing_hash: newHash,
             diff,
-          });
-          await db.from("tools").update({ pricing_hash: newHash }).eq("id", tool.id);
-          const changedFieldCount = Object.keys(diff).length;
-          console.log(
-            `[sync-health] pricing change detected: ${tool.name} (${changedFieldCount} field${changedFieldCount === 1 ? "" : "s"})`
-          );
-          pricingChanged++;
-          eventsWritten++;
-        }
+          }),
+          db
+            .update(schema.toolSignals)
+            .set({ pricing_hash: newHash })
+            .where(eq(schema.toolSignals.tool_id, tool.id)),
+        ]);
+        const changedFieldCount = Object.keys(diff).length;
+        console.log(
+          `[sync-health] pricing change detected: ${tool.name} (${changedFieldCount} field${changedFieldCount === 1 ? "" : "s"})`
+        );
+        pricingChanged++;
+        eventsWritten++;
       }
-
-      pricingChecked++;
+    } catch (err) {
+      console.error(`[sync-health] pricing ✗ ${tool.name}:`, err);
     }
-    console.log(`[sync-health] pricing — checked: ${pricingChecked}, changed: ${pricingChanged}`);
+    pricingChecked++;
   }
+  console.log(`[sync-health] pricing — checked: ${pricingChecked}, changed: ${pricingChanged}`);
 
   const duration_ms = Date.now() - startTime;
   console.log(

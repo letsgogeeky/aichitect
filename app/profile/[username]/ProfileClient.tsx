@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { createSupabaseBrowserClient } from "@/lib/db";
 import { useUser } from "@/hooks/useUser";
 import toolsData from "@/data/tools.json";
 import { Tool, getCategoryColor, getReadableTextColor } from "@/lib/types";
@@ -23,7 +22,7 @@ interface Props {
 
 export default function ProfileClient({ username }: Props) {
   const [rows, setRows] = useState<ToolUsageRow[]>([]);
-  const [loading, setLoading] = useState(createSupabaseBrowserClient() !== null);
+  const [loading, setLoading] = useState(true);
   const [copiedAll, setCopiedAll] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [failedBadges, setFailedBadges] = useState<Set<string>>(new Set());
@@ -32,21 +31,18 @@ export default function ProfileClient({ username }: Props) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const { user, signOut, savedStacks, savedStacksLoading, refreshSavedStacks } = useUser();
   const router = useRouter();
-  const isOwner = !!user && (user.user_metadata?.user_name as string) === username;
+  const isOwner = !!user && user.githubUsername === username;
 
   useEffect(() => {
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
     let cancelled = false;
-    supabase
-      .from("tool_usage")
-      .select("tool_id, avatar_url, used_at")
-      .eq("github_username", username)
-      .order("used_at", { ascending: false })
-      .then(({ data }) => {
-        if (cancelled) return;
-        setRows((data as ToolUsageRow[]) ?? []);
-        setLoading(false);
+    fetch(`/api/profile/${encodeURIComponent(username)}/tools`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data: ToolUsageRow[]) => {
+        if (!cancelled) setRows(data);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;

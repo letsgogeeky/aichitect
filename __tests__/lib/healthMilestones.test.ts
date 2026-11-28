@@ -24,12 +24,9 @@ describe("selectCrossedMilestones", () => {
     expect(selectCrossedMilestones(0, 200_000)).toEqual([1000, 5000, 10000, 25000, 50000, 100000]);
   });
 
-  it("treats null baseline as 0 — first-sight tools fire historical milestones", () => {
-    expect(selectCrossedMilestones(null, 12_000)).toEqual([1000, 5000, 10000]);
-  });
-
-  it("treats undefined baseline as 0", () => {
-    expect(selectCrossedMilestones(undefined, 1500)).toEqual([1000]);
+  it("fires nothing on first sight — the first measurement is a baseline", () => {
+    expect(selectCrossedMilestones(null, 12_000)).toEqual([]);
+    expect(selectCrossedMilestones(undefined, 12_000)).toEqual([]);
   });
 
   it("does not fire on a star decline (never re-fires when stars drop)", () => {

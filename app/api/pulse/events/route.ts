@@ -1,7 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import { unstable_cache } from "next/cache";
-import { createClient } from "@supabase/supabase-js";
+import { and, desc, gte, inArray } from "drizzle-orm";
+import { getDb, schema } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 import type { ToolEventType, ToolEventMetadata } from "@/lib/types";
 
@@ -42,16 +43,9 @@ function classifyEvent(type: ToolEventType, metadata: ToolEventMetadata): RiskSi
   }
 }
 
-function getAnonClient() {
-  const url = process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_ANON_KEY;
-  if (!url || !anon) return null;
-  return createClient(url, anon);
-}
-
 const fetchSignals = unstable_cache(
   async (sortedIds: string[]): Promise<ToolRiskSignal[]> => {
-    const db = getAnonClient();
+    const db = getDb();
     if (!db)
       return sortedIds.map((id) => ({
         tool_id: id,
@@ -63,14 +57,25 @@ const fetchSignals = unstable_cache(
 
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
-    const { data: events, error } = await db
-      .from("tool_events")
-      .select("tool_id, type, detected_at, metadata")
-      .in("tool_id", sortedIds)
-      .gte("detected_at", thirtyDaysAgo)
-      .order("detected_at", { ascending: false });
-
-    if (error)
+    const { toolEvents: ev } = schema;
+    let events: {
+      tool_id: string;
+      type: string;
+      detected_at: string;
+      metadata: Record<string, unknown>;
+    }[];
+    try {
+      events = await db
+        .select({
+          tool_id: ev.tool_id,
+          type: ev.type,
+          detected_at: ev.detected_at,
+          metadata: ev.metadata,
+        })
+        .from(ev)
+        .where(and(inArray(ev.tool_id, sortedIds), gte(ev.detected_at, thirtyDaysAgo)))
+        .orderBy(desc(ev.detected_at));
+    } catch {
       return sortedIds.map((id) => ({
         tool_id: id,
         signal: null,
@@ -78,35 +83,36 @@ const fetchSignals = unstable_cache(
         detected_at: null,
         metadata: null,
       }));
+    }
 
     const signalMap = new Map<string, ToolRiskSignal>();
 
-    for (const ev of events ?? []) {
+    for (const e of events) {
       const signal = classifyEvent(
-        ev.type as ToolEventType,
-        (ev.metadata ?? {}) as ToolEventMetadata
+        e.type as ToolEventType,
+        (e.metadata ?? {}) as ToolEventMetadata
       );
       if (!signal) continue;
 
-      const existing = signalMap.get(ev.tool_id);
+      const existing = signalMap.get(e.tool_id);
       if (!existing) {
-        signalMap.set(ev.tool_id, {
-          tool_id: ev.tool_id as string,
+        signalMap.set(e.tool_id, {
+          tool_id: e.tool_id as string,
           signal,
-          event_type: ev.type as ToolEventType,
-          detected_at: ev.detected_at as string,
-          metadata: (ev.metadata ?? {}) as ToolEventMetadata,
+          event_type: e.type as ToolEventType,
+          detected_at: e.detected_at as string,
+          metadata: (e.metadata ?? {}) as ToolEventMetadata,
         });
       } else {
         const existingPriority = SIGNAL_PRIORITY.indexOf(existing.signal!);
         const newPriority = SIGNAL_PRIORITY.indexOf(signal);
         if (newPriority < existingPriority) {
-          signalMap.set(ev.tool_id, {
-            tool_id: ev.tool_id as string,
+          signalMap.set(e.tool_id, {
+            tool_id: e.tool_id as string,
             signal,
-            event_type: ev.type as ToolEventType,
-            detected_at: ev.detected_at as string,
-            metadata: (ev.metadata ?? {}) as ToolEventMetadata,
+            event_type: e.type as ToolEventType,
+            detected_at: e.detected_at as string,
+            metadata: (e.metadata ?? {}) as ToolEventMetadata,
           });
         }
       }

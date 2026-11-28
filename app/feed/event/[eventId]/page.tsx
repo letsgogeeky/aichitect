@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { cache } from "react";
-import { supabase } from "@/lib/db.server";
+import { getEventById } from "@/lib/data/tools";
 import {
   getCategoryColor,
   getReadableTextColor,
@@ -29,31 +29,12 @@ interface EventDetail {
 }
 
 const getEvent = cache(async (eventId: string): Promise<EventDetail | null> => {
-  if (!supabase) return null;
-  const { data, error } = await supabase
-    .from("tool_events")
-    .select(
-      "id, tool_id, type, detected_at, old_hash, new_hash, metadata, tools!inner(name, category)"
-    )
-    .eq("id", eventId)
-    .single();
-  if (error || !data) return null;
-
-  const toolRaw = data.tools as unknown as
-    | { name: string; category: string }[]
-    | { name: string; category: string };
-  const tool = Array.isArray(toolRaw) ? toolRaw[0] : toolRaw;
-
+  const event = await getEventById(eventId);
+  if (!event) return null;
   return {
-    id: data.id as string,
-    tool_id: data.tool_id as string,
-    tool_name: tool.name,
-    tool_category: tool.category as CategoryId,
-    type: data.type as ToolEventType,
-    metadata: (data.metadata ?? {}) as ToolEventMetadata,
-    detected_at: data.detected_at as string,
-    old_hash: data.old_hash as string | null,
-    new_hash: data.new_hash as string | null,
+    ...event,
+    type: event.type as ToolEventType,
+    metadata: event.metadata as ToolEventMetadata,
   };
 });
 

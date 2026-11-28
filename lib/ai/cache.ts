@@ -1,12 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
 import { createHash } from "crypto";
-
-function getClient() {
-  const url = process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_URL;
-  const key = process.env.POSTGRES_SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false } });
-}
+import { and, eq, gt } from "drizzle-orm";
+import { getDb, runInBackground, schema } from "@/lib/db";
 
 /**
  * Returns a SHA-256 hex string over the joined parts.
@@ -17,31 +11,33 @@ export function buildAICacheKey(parts: string[]): string {
 }
 
 export async function getAICachedResponse<T>(cacheKey: string): Promise<T | null> {
-  const db = getClient();
+  const db = getDb();
   if (!db) return null;
-  const { data, error } = await db
-    .from("ai_response_cache")
-    .select("response")
-    .eq("cache_key", cacheKey)
-    .gt("expires_at", new Date().toISOString())
-    .maybeSingle();
-  if (error || !data) return null;
-  return data.response as T;
+  const { aiResponseCache: c } = schema;
+  try {
+    const [row] = await db
+      .select({ response: c.response })
+      .from(c)
+      .where(and(eq(c.cache_key, cacheKey), gt(c.expires_at, new Date().toISOString())));
+    return (row?.response as T) ?? null;
+  } catch {
+    return null;
+  }
 }
 
-export async function setAICachedResponse<T>(
-  cacheKey: string,
-  response: T,
-  ttlSeconds = 86400
-): Promise<void> {
-  const db = getClient();
+/** Fire-and-forget: caching must never delay or fail the AI response. */
+export function setAICachedResponse<T>(cacheKey: string, response: T, ttlSeconds = 86400): void {
+  const db = getDb();
   if (!db) return;
-  await db.from("ai_response_cache").upsert(
-    {
-      cache_key: cacheKey,
-      response,
-      expires_at: new Date(Date.now() + ttlSeconds * 1000).toISOString(),
-    },
-    { onConflict: "cache_key" }
+  const expires_at = new Date(Date.now() + ttlSeconds * 1000).toISOString();
+  runInBackground(
+    "ai-cache",
+    db
+      .insert(schema.aiResponseCache)
+      .values({ cache_key: cacheKey, response, expires_at })
+      .onConflictDoUpdate({
+        target: schema.aiResponseCache.cache_key,
+        set: { response, expires_at },
+      })
   );
 }

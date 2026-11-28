@@ -1,8 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { simulate, SimulationInput, TOKEN_DEFAULTS } from "@/lib/simulate";
-import { supabase } from "@/lib/db.server";
-import type { Tool } from "@/lib/types";
+import { getTools } from "@/lib/data/tools";
 
 interface SimulationRequestBody {
   useCase?: SimulationInput["useCase"];
@@ -56,19 +55,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!supabase) {
-    return Response.json(
-      { error: "Database is not configured — simulator requires Supabase" },
-      { status: 503 }
-    );
-  }
-
-  const { data, error } = await supabase.from("tools").select("*");
-  if (error || !data) {
-    return Response.json({ error: "Failed to load tools" }, { status: 502 });
-  }
-
-  const tools = data as unknown as Tool[];
+  const tools = await getTools();
 
   const input: SimulationInput = {
     useCase,

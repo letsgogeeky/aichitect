@@ -2,7 +2,7 @@
 
 ## Scope
 
-AIchitect is a Next.js web application with a Supabase backend, GitHub OAuth authentication, and server-side API routes. The attack surface includes the deployed Next.js app, Supabase database and auth, API endpoints (`/api/roast`, `/api/challenge`, `/api/cron/sync-health`), and npm dependencies.
+AIchitect is a Next.js web application on Cloudflare Workers with a D1 database, GitHub OAuth authentication (Auth.js), and server-side API routes. The attack surface includes the deployed Next.js app, D1 database and Auth.js sessions, API endpoints (`/api/roast`, `/api/challenge`, `/api/cron/sync-health`), and npm dependencies.
 
 ## Reporting a vulnerability
 

@@ -1,15 +1,13 @@
 COMPOSE = docker compose
-LOCAL_DB_URL = postgresql://postgres:postgres@db:5432/aichitect
 
-.PHONY: help run down restart build rebuild logs shell typecheck lint format check test sync-counts seed seed-local seed-validate db-push db-push-local db-diff db-diff-local db-migrate db-pull db-reset-local deploy
+.PHONY: help run down restart build rebuild logs shell typecheck lint format check test sync-counts seed-validate db-generate db-migrate-local db-migrate db-reset-local deploy
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z_-]+:.*##/ { printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
-run: ## Start the dev server (spins containers, applies local migrations, seeds DB, then tails logs)
+run: ## Start the dev server (applies local D1 migrations, then tails logs)
+	$(COMPOSE) run --rm app npx wrangler d1 migrations apply aichitect --local
 	$(COMPOSE) up -d
-	$(COMPOSE) run --rm -e PGSSLMODE=disable app sh scripts/supabase.sh db push --db-url "$(LOCAL_DB_URL)"
-	$(COMPOSE) run --rm app npx tsx scripts/seed-db-local.ts
 	$(COMPOSE) logs -f app
 
 down: ## Stop and remove containers
@@ -22,7 +20,7 @@ build: ## Build image (after package.json changes run 'make rebuild' instead)
 	$(COMPOSE) build
 
 rebuild: ## Full rebuild: install packages, build image, wipe volumes, start fresh
-	docker run --rm -v "$(PWD):/app" -w /app node:20-alpine npm install
+	docker run --rm -v "$(PWD):/app" -w /app node:22-bookworm-slim npm install
 	$(COMPOSE) build
 	$(COMPOSE) down -v
 	$(COMPOSE) up -d
@@ -54,45 +52,31 @@ check: lint typecheck test audit ## Run all checks (lint + typecheck + test + au
 sync-counts: ## Sync tool/category/stack counts into README.md and CLAUDE.md
 	node scripts/sync-counts.mjs
 
-seed-validate: ## Validate JSON data integrity without a DB connection
-	$(COMPOSE) run --rm app npx tsx scripts/seed-db.ts --validate
+seed-validate: ## Validate data/*.json integrity (orphans, scope, lifecycle)
+	$(COMPOSE) run --rm app npx tsx scripts/validate-data.ts
 
-seed-local: ## Seed local Postgres container (no Supabase needed)
-	$(COMPOSE) run --rm app npx tsx scripts/seed-db-local.ts
-
-seed: ## Seed remote Supabase with data from data/*.json (idempotent)
-	$(COMPOSE) run --rm app sh -c 'npx tsx scripts/seed-db.ts'
-
-# ── Supabase / Database ───────────────────────────────────────────────────────
-# Local target  → applies migrations to the local Postgres container (db service)
-# Remote target → applies migrations to the hosted Supabase project
+# ── D1 database ───────────────────────────────────────────────────────────────
+# Schema lives in lib/db/schema.ts; drizzle-kit writes SQL migrations into
+# drizzle/, wrangler applies them. Local state is .wrangler/state (shared with
+# `next dev` through initOpenNextCloudflareForDev).
 #
-# Typical dev workflow:
-#   make db-push-local   # verify migrations work locally first
-#   make db-push         # promote to remote when satisfied
+#   make db-generate name=add_foo   # after editing lib/db/schema.ts
+#   make db-migrate-local           # apply to the local D1
+#   make db-migrate                 # apply to production D1 (host; needs wrangler auth)
 
-db-push-local: ## Apply pending migrations to local Postgres container
-	$(COMPOSE) run --rm -e PGSSLMODE=disable app sh scripts/supabase.sh db push --db-url "$(LOCAL_DB_URL)"
+db-generate: ## Generate a migration from lib/db/schema.ts: make db-generate name=add_foo
+	@test -n "$(name)" || (echo "Usage: make db-generate name=your_migration_name" && exit 1)
+	$(COMPOSE) run --rm app npx drizzle-kit generate --name $(name)
 
-db-push: ## Apply pending migrations to remote Supabase project
-	$(COMPOSE) run --rm app sh -c 'sh scripts/supabase.sh db push --db-url "$$POSTGRES_URL_NON_POOLING"'
+db-migrate-local: ## Apply pending migrations to the local D1
+	$(COMPOSE) run --rm app npx wrangler d1 migrations apply aichitect --local
 
-db-diff-local: ## Diff local migrations against local Postgres
-	$(COMPOSE) run --rm -e PGSSLMODE=disable app sh scripts/supabase.sh db diff --db-url "$(LOCAL_DB_URL)"
+db-migrate: ## Apply pending migrations to production D1 (runs on the HOST)
+	npx wrangler d1 migrations apply aichitect --remote
 
-db-diff: ## Diff local migrations against remote Supabase schema
-	$(COMPOSE) run --rm app sh -c 'sh scripts/supabase.sh db diff --db-url "$$POSTGRES_URL_NON_POOLING"'
-
-db-migrate: ## Scaffold a new migration file: make db-migrate name=your_migration_name
-	@test -n "$(name)" || (echo "Usage: make db-migrate name=your_migration_name" && exit 1)
-	$(COMPOSE) run --rm app sh scripts/supabase.sh migration new $(name)
-
-db-pull: ## Pull remote schema changes into a new local migration
-	$(COMPOSE) run --rm app sh -c 'sh scripts/supabase.sh db pull --db-url "$$POSTGRES_URL_NON_POOLING"'
-
-db-reset-local: ## Wipe and re-apply all migrations on local Postgres (destructive)
-	$(COMPOSE) run --rm db psql -U postgres -c "DROP DATABASE IF EXISTS aichitect; CREATE DATABASE aichitect;"
-	$(MAKE) db-push-local
+db-reset-local: ## Wipe the local D1 and re-apply all migrations (destructive, local only)
+	rm -rf .wrangler/state/v3/d1
+	$(MAKE) db-migrate-local
 
 deploy: ## Deploy to Cloudflare Workers (aichitect-web). Runs on the HOST, not Docker. Flags: make deploy args="-y --skip-checks"
 	@scripts/deploy.sh $(args)

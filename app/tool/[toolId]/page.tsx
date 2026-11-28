@@ -11,12 +11,11 @@ import {
   CATEGORIES,
   type ToolEventType,
 } from "@/lib/types";
-import { getToolById } from "@/lib/data/tools";
+import { getToolById, getToolEvents } from "@/lib/data/tools";
 import { pageMeta } from "@/lib/metadata";
 import { healthColor, healthLabel } from "@/lib/health";
 import { formatRelativeTime } from "@/lib/format";
 import { SITE_URL } from "@/lib/constants";
-import { supabase } from "@/lib/db.server";
 import { getToolReliability, getToolBenchmarkHistory } from "@/lib/pulse";
 import { ToolPulseSection } from "./components/ToolPulseSection";
 
@@ -179,24 +178,15 @@ export default async function ToolPage({ params }: Props) {
   // ── Recent activity + pulse data ──────────────────────────────────────────
   // Fired in parallel so the page TTFB doesn't grow linearly with tab count.
   const [eventsResult, reliability, benchmarkHistory] = await Promise.all([
-    supabase
-      ? supabase
-          .from("tool_events")
-          .select("id, type, detected_at, metadata")
-          .eq("tool_id", toolId)
-          .order("detected_at", { ascending: false })
-          .limit(5)
-      : Promise.resolve({ data: null as null | unknown[] }),
+    getToolEvents(toolId).catch(() => []),
     getToolReliability(toolId),
     getToolBenchmarkHistory(toolId),
   ]);
 
-  const recentEvents = (eventsResult.data ?? []) as {
-    id: string;
-    type: ToolEventType;
-    detected_at: string;
-    metadata: Record<string, unknown>;
-  }[];
+  const recentEvents = eventsResult.slice(0, 5).map((e) => ({
+    ...e,
+    type: e.type as ToolEventType,
+  }));
 
   // ── Stacks ────────────────────────────────────────────────────────────────
   const featuredIn = allStacks.filter((s) => s.tools.includes(tool.id));

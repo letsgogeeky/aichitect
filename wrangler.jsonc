@@ -7,11 +7,11 @@
 
   "assets": {
     "binding": "ASSETS",
-    "directory": ".open-next/assets"
+    "directory": ".open-next/assets",
   },
 
   "observability": {
-    "enabled": true
+    "enabled": true,
   },
 
   // Non-secret runtime config. CRON_SECRET and the Supabase/Google AI
@@ -20,7 +20,7 @@
   // Vercel's deployment was already down (402) at the time, so this
   // fixed an outage rather than disrupting live traffic.
   "vars": {
-    "SITE_URL": "https://aichitect.dev"
+    "SITE_URL": "https://aichitect.dev",
   },
 
   // Self-referencing service binding — worker.ts's scheduled() handler
@@ -28,9 +28,19 @@
   // through this binding, not a raw global fetch() to SITE_URL. A Worker
   // fetching its own public hostname gets rejected as a loop (Cloudflare
   // error 1042) — hit and fixed on both Thoth's and Sopdet's migrations.
-  "services": [
-    { "binding": "SELF", "service": "aichitect-web" }
+  // Runtime data (signals, events, users) — see lib/db/schema.ts. The catalog
+  // itself ships as data/*.json. Migrations live in drizzle/ and are applied
+  // with `make db-migrate` (remote) / `make db-migrate-local`.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aichitect",
+      "database_id": "PENDING_D1_CREATE",
+      "migrations_dir": "drizzle",
+    },
   ],
+
+  "services": [{ "binding": "SELF", "service": "aichitect-web" }],
 
   // The three crons that ran on Vercel Cron (sync-health daily, sync-benchmarks
   // weekly, sync-incidents hourly). worker.ts's scheduled() handler
@@ -38,10 +48,6 @@
   // @opennextjs/cloudflare exports no scheduled() of its own, so without
   // that handler these triggers would silently no-op.
   "triggers": {
-    "crons": [
-      "0 2 * * *",
-      "0 3 * * 1",
-      "0 * * * *"
-    ]
-  }
+    "crons": ["0 2 * * *", "0 3 * * 1", "0 * * * *"],
+  },
 }

@@ -1,38 +1,70 @@
-export const revalidate = 3600; // revalidate at most once per hour
-
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { and, desc, eq } from "drizzle-orm";
+import { getDb, schema } from "@/lib/db";
+import { auth } from "@/auth";
+import { catalogTool } from "@/lib/data/tools";
 import type { ToolUsageSummary } from "@/lib/types";
 
-function getClient() {
-  const url = process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_ANON_KEY;
-  if (!url || !anon) return null;
-  return createClient(url, anon);
+export const dynamic = "force-dynamic";
+
+type Params = { params: Promise<{ toolId: string }> };
+const EMPTY: ToolUsageSummary = { count: 0, avatars: [], used: false };
+
+async function summarize(toolId: string, viewerId: string | null): Promise<ToolUsageSummary> {
+  const db = getDb();
+  if (!db) return EMPTY;
+  const { toolUsage: u } = schema;
+  const rows = await db
+    .select({ user_id: u.user_id, github_username: u.github_username, avatar_url: u.avatar_url })
+    .from(u)
+    .where(eq(u.tool_id, toolId))
+    .orderBy(desc(u.used_at));
+  return {
+    count: rows.length,
+    avatars: rows
+      .slice(0, 8)
+      .map(({ github_username, avatar_url }) => ({ github_username, avatar_url })),
+    used: viewerId !== null && rows.some((r) => r.user_id === viewerId),
+  };
 }
 
-// GET /api/tools/[toolId]/usage — public usage count + avatar list (cached 1h)
-export async function GET(_req: Request, { params }: { params: Promise<{ toolId: string }> }) {
+// GET /api/tools/[toolId]/usage — public usage count + avatars, plus the viewer's own flag
+export async function GET(_req: Request, { params }: Params) {
   const { toolId } = await params;
-  const db = getClient();
-  if (!db) return NextResponse.json({ count: 0, avatars: [] } satisfies ToolUsageSummary);
+  const session = await auth();
+  return NextResponse.json(await summarize(toolId, session?.user?.id ?? null));
+}
 
-  const { data, error } = await db
-    .from("tool_usage")
-    .select("github_username, avatar_url")
-    .eq("tool_id", toolId)
-    .order("used_at", { ascending: false });
+// POST /api/tools/[toolId]/usage — mark the tool as used by the signed-in user
+export async function POST(_req: Request, { params }: Params) {
+  const { toolId } = await params;
+  const session = await auth();
+  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!catalogTool(toolId)) return NextResponse.json({ error: "Unknown tool" }, { status: 404 });
+  const db = getDb();
+  if (!db) return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
 
-  if (error || !data)
-    return NextResponse.json({ count: 0, avatars: [] } satisfies ToolUsageSummary);
+  await db
+    .insert(schema.toolUsage)
+    .values({
+      user_id: session.user.id,
+      github_username: session.user.githubUsername,
+      avatar_url: session.user.avatarUrl,
+      tool_id: toolId,
+    })
+    .onConflictDoNothing();
+  return NextResponse.json(await summarize(toolId, session.user.id));
+}
 
-  const summary: ToolUsageSummary = {
-    count: data.length,
-    avatars: data.slice(0, 8).map((r) => ({
-      github_username: r.github_username,
-      avatar_url: r.avatar_url ?? null,
-    })),
-  };
+// DELETE /api/tools/[toolId]/usage — unmark
+export async function DELETE(_req: Request, { params }: Params) {
+  const { toolId } = await params;
+  const session = await auth();
+  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const db = getDb();
+  if (!db) return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
 
-  return NextResponse.json(summary);
+  const { toolUsage: u } = schema;
+  await db.delete(u).where(and(eq(u.user_id, session.user.id), eq(u.tool_id, toolId)));
+  return NextResponse.json(await summarize(toolId, session.user.id));
 }

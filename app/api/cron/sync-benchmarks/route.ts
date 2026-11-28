@@ -4,17 +4,20 @@ export const dynamic = "force-dynamic";
  * AIC-126 — Weekly cron: sync latency and pricing from Artificial Analysis.
  *
  * Calls the AA /data/llms/models endpoint (1 request, free-tier safe) and
- * updates latency_p50_ms + cost_model + benchmark_synced_at for every tool
+ * updates ttft/throughput + cost_model + benchmark_synced_at (tool_signals) for every tool
  * covered by AA_TOOL_SLUG_MAP.
  *
- * Authorization: Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}`.
+ * Authorization: worker.ts's scheduled() sends `Authorization: Bearer ${CRON_SECRET}`.
  * Schedule: weekly — see wrangler.jsonc triggers.crons (Mondays 03:00 UTC).
  *
  * Attribution: pages displaying AA data must credit Artificial Analysis.
  * Rate limit: 1,000 req/day on the free tier; this route makes exactly 1 call.
  */
 
-import { createClient } from "@supabase/supabase-js";
+import { desc, eq } from "drizzle-orm";
+import { getDb, schema } from "@/lib/db";
+import { upsertSignals } from "@/lib/db/signals";
+import { catalogTool } from "@/lib/data/tools";
 import {
   fetchAAModels,
   resolveModelBySlug,
@@ -24,30 +27,15 @@ import {
 } from "@/lib/artificialanalysis";
 import type { CostModel } from "@/lib/types";
 
-function getServiceClient() {
-  const url = process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_URL;
-  const key = process.env.POSTGRES_SUPABASE_SERVICE_ROLE_KEY;
-  if (!url) {
-    console.error("[sync-benchmarks] Missing env var: NEXT_PUBLIC_POSTGRES_SUPABASE_URL");
-    return null;
-  }
-  if (!key) {
-    console.error("[sync-benchmarks] Missing env var: POSTGRES_SUPABASE_SERVICE_ROLE_KEY");
-    return null;
-  }
-  return createClient(url, key);
-}
-
 export async function GET(request: Request) {
   const authHeader = request.headers.get("Authorization");
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const db = getServiceClient();
-  if (!db) {
-    return Response.json({ error: "DB client unavailable" }, { status: 500 });
-  }
+  const db = getDb();
+  if (!db) return Response.json({ error: "D1 binding (DB) unavailable" }, { status: 500 });
+  const { toolBenchmarkHistory: bh, toolSignals } = schema;
 
   // ── 1. Fetch all AA models (single API call) ───────────────────────────────
 
@@ -106,60 +94,58 @@ export async function GET(request: Request) {
           }
         : null;
 
-    // Fetch current cost_model to merge with (preserve pricing_url, free_tier_limit,
-    // cached/batch prices, etc. — those aren't in the AA feed yet)
-    const { data: existing } = await db
-      .from("tools")
-      .select("cost_model")
-      .eq("id", toolId)
-      .single();
+    // Merge onto the current cost_model (live signal if any, else catalog) to
+    // preserve pricing_url, free_tier_limit, cached/batch prices, etc. — those
+    // aren't in the AA feed yet.
+    const [signal] = await db
+      .select({ cost_model: toolSignals.cost_model })
+      .from(toolSignals)
+      .where(eq(toolSignals.tool_id, toolId));
+    const baseCostModel = signal?.cost_model ?? catalogTool(toolId)?.cost_model ?? null;
+    const mergedCostModel = costModelPatch
+      ? ({ ...(baseCostModel ?? {}), ...costModelPatch } as CostModel)
+      : undefined;
 
-    const mergedCostModel =
-      costModelPatch && existing?.cost_model
-        ? { ...existing.cost_model, ...costModelPatch }
-        : costModelPatch
-          ? { ...costModelPatch }
-          : undefined;
-
-    const updatePayload: Record<string, unknown> = {
-      benchmark_synced_at: now,
-    };
-    if (ttftMs !== null) updatePayload.ttft_p50_ms = ttftMs;
-    if (throughput !== null) updatePayload.output_tokens_per_second = throughput;
-    if (mergedCostModel) updatePayload.cost_model = mergedCostModel;
-
-    const { error: updateError } = await db.from("tools").update(updatePayload).eq("id", toolId);
-
-    if (updateError) {
-      console.error(`[sync-benchmarks] Failed to update ${toolId}: ${updateError.message}`);
+    try {
+      await upsertSignals(db, toolId, {
+        benchmark_synced_at: now,
+        ...(ttftMs !== null && { ttft_p50_ms: ttftMs }),
+        ...(throughput !== null && { output_tokens_per_second: throughput }),
+        ...(mergedCostModel && { cost_model: mergedCostModel }),
+      });
+    } catch (err) {
+      console.error(`[sync-benchmarks] Failed to update ${toolId}:`, err);
       continue;
     }
 
     // ── Bank a benchmark_history row + detect WoW drift ──────────────────────
 
     const ttfaMs = aaToLatencyMs(model.median_time_to_first_answer_token);
-    const { data: prevBenchmark } = await db
-      .from("tool_benchmark_history")
-      .select("ttft_p50_ms, output_tokens_per_second")
-      .eq("tool_id", toolId)
-      .order("recorded_at", { ascending: false })
-      .limit(1)
-      .single();
+    const [prevBenchmark] = await db
+      .select({
+        ttft_p50_ms: bh.ttft_p50_ms,
+        output_tokens_per_second: bh.output_tokens_per_second,
+      })
+      .from(bh)
+      .where(eq(bh.tool_id, toolId))
+      .orderBy(desc(bh.recorded_at))
+      .limit(1);
 
     const oldTtft: number | null = prevBenchmark?.ttft_p50_ms ?? null;
     const oldThroughput: number | null = prevBenchmark?.output_tokens_per_second ?? null;
 
-    const { error: historyError } = await db.from("tool_benchmark_history").insert({
-      tool_id: toolId,
-      ttft_p50_ms: ttftMs,
-      output_tokens_per_second: throughput,
-      ttfa_p50_ms: ttfaMs,
-      input_cost_per_1k: inputCostPer1k,
-      output_cost_per_1k: outputCostPer1k,
-      model_slug: modelSlug,
-    });
-    if (historyError) {
-      console.error(`[sync-benchmarks] history insert ✗ ${toolId}: ${historyError.message}`);
+    try {
+      await db.insert(bh).values({
+        tool_id: toolId,
+        ttft_p50_ms: ttftMs,
+        output_tokens_per_second: throughput,
+        ttfa_p50_ms: ttfaMs,
+        input_cost_per_1k: inputCostPer1k,
+        output_cost_per_1k: outputCostPer1k,
+        model_slug: modelSlug,
+      });
+    } catch (err) {
+      console.error(`[sync-benchmarks] history insert ✗ ${toolId}:`, err);
     }
 
     // Fire benchmark_drift event when WoW change is significant. TTFT is
@@ -177,27 +163,25 @@ export async function GET(request: Request) {
     const throughputDrifted = throughputDeltaPct != null && Math.abs(throughputDeltaPct) >= 10;
 
     if (ttftDrifted || throughputDrifted) {
-      const { error: eventError } = await db.from("tool_events").insert({
-        tool_id: toolId,
-        type: "benchmark_drift",
-        old_hash: null,
-        new_hash: null,
-        metadata: {
-          ttft_delta_pct: ttftDeltaPct,
-          throughput_delta_pct: throughputDeltaPct,
-          old_ttft_ms: oldTtft,
-          new_ttft_ms: ttftMs,
-          old_throughput: oldThroughput,
-          new_throughput: throughput,
-          model_slug: modelSlug,
-        },
-      });
-      if (eventError) {
-        console.error(`[sync-benchmarks] drift event ✗ ${toolId}: ${eventError.message}`);
-      } else {
+      try {
+        await db.insert(schema.toolEvents).values({
+          tool_id: toolId,
+          type: "benchmark_drift",
+          metadata: {
+            ttft_delta_pct: ttftDeltaPct,
+            throughput_delta_pct: throughputDeltaPct,
+            old_ttft_ms: oldTtft,
+            new_ttft_ms: ttftMs,
+            old_throughput: oldThroughput,
+            new_throughput: throughput,
+            model_slug: modelSlug,
+          },
+        });
         console.log(
           `[sync-benchmarks] drift: ${toolId} ttft ${ttftDeltaPct?.toFixed(1) ?? "—"}% / throughput ${throughputDeltaPct?.toFixed(1) ?? "—"}%`
         );
+      } catch (err) {
+        console.error(`[sync-benchmarks] drift event ✗ ${toolId}:`, err);
       }
     }
 

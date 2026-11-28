@@ -1,9 +1,10 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { and, asc, desc, eq, gte } from "drizzle-orm";
+import { getDb, schema } from "@/lib/db";
 import toolsJson from "@/data/tools.json";
 import type { Tool, ToolEventType, ToolEventMetadata } from "@/lib/types";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export interface SnapshotPoint {
   recorded_at: string;
@@ -24,13 +25,6 @@ export interface SnapshotsResponse {
   latest_event: ToolEventSummary | null;
 }
 
-function getAnonClient() {
-  const url = process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_ANON_KEY;
-  if (!url || !anon) return null;
-  return createClient(url, anon);
-}
-
 const tools = toolsJson as Tool[];
 const toolSet = new Set(tools.map((t) => t.id));
 
@@ -44,7 +38,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ tool
   const daysParam = req.nextUrl.searchParams.get("days");
   const days = Math.min(365, Math.max(7, parseInt(daysParam ?? "90", 10) || 90));
 
-  const db = getAnonClient();
+  const db = getDb();
   if (!db) {
     return NextResponse.json({
       tool_id: toolId,
@@ -56,35 +50,31 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ tool
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
-  const [snapshotResult, eventResult] = await Promise.all([
+  const { toolSnapshots: snap, toolEvents: ev } = schema;
+  const [snapshots, events] = await Promise.all([
     db
-      .from("tool_snapshots")
-      .select("recorded_at, stars, health_score, stars_delta")
-      .eq("tool_id", toolId)
-      .gte("recorded_at", since)
-      .order("recorded_at", { ascending: true }),
+      .select({
+        recorded_at: snap.recorded_at,
+        stars: snap.stars,
+        health_score: snap.health_score,
+        stars_delta: snap.stars_delta,
+      })
+      .from(snap)
+      .where(and(eq(snap.tool_id, toolId), gte(snap.recorded_at, since)))
+      .orderBy(asc(snap.recorded_at)),
     db
-      .from("tool_events")
-      .select("type, detected_at, metadata")
-      .eq("tool_id", toolId)
-      .gte("detected_at", thirtyDaysAgo)
-      .order("detected_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
+      .select({ type: ev.type, detected_at: ev.detected_at, metadata: ev.metadata })
+      .from(ev)
+      .where(and(eq(ev.tool_id, toolId), gte(ev.detected_at, thirtyDaysAgo)))
+      .orderBy(desc(ev.detected_at))
+      .limit(1),
   ]);
 
-  const snapshots: SnapshotPoint[] = (snapshotResult.data ?? []).map((row) => ({
-    recorded_at: row.recorded_at as string,
-    stars: row.stars as number | null,
-    health_score: row.health_score as number | null,
-    stars_delta: row.stars_delta as number | null,
-  }));
-
-  const latest_event: ToolEventSummary | null = eventResult.data
+  const latest_event: ToolEventSummary | null = events[0]
     ? {
-        type: eventResult.data.type as ToolEventType,
-        detected_at: eventResult.data.detected_at as string,
-        metadata: (eventResult.data.metadata ?? {}) as ToolEventMetadata,
+        type: events[0].type as ToolEventType,
+        detected_at: events[0].detected_at,
+        metadata: events[0].metadata as ToolEventMetadata,
       }
     : null;
 

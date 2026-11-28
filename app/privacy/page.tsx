@@ -26,7 +26,7 @@ export default function PrivacyPage() {
         Privacy Policy
       </h1>
       <p className="text-xs mb-10" style={{ color: "var(--text-muted)" }}>
-        Last updated: March 2026
+        Last updated: November 2026
       </p>
 
       <div className="space-y-8 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
@@ -110,29 +110,21 @@ export default function PrivacyPage() {
           <p>We use the following third-party services to operate AIchitect:</p>
           <ul className="mt-2 space-y-2 pl-4 list-disc">
             <li>
-              <strong>Supabase</strong> — database and authentication. Your profile and tool usage
-              data is stored in a Supabase-managed PostgreSQL instance. Supabase acts as a data
-              processor under a signed DPA.{" "}
+              <strong>Cloudflare</strong> — application hosting, edge network and database. All HTTP
+              traffic passes through Cloudflare, and your profile and tool usage data is stored in
+              Cloudflare D1. Cloudflare acts as a data processor under its DPA.{" "}
               <a
-                href="https://supabase.com/privacy"
+                href="https://www.cloudflare.com/privacypolicy/"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ color: "var(--accent)", textDecoration: "underline" }}
               >
-                Supabase Privacy Policy ↗
+                Cloudflare Privacy Policy ↗
               </a>
             </li>
             <li>
-              <strong>Vercel</strong> — application hosting and edge network. All HTTP traffic,
-              including OAuth callbacks, passes through Vercel infrastructure.{" "}
-              <a
-                href="https://vercel.com/legal/privacy-policy"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: "var(--accent)", textDecoration: "underline" }}
-              >
-                Vercel Privacy Policy ↗
-              </a>
+              <strong>GitHub</strong> — sign-in. We receive your public GitHub id, username and
+              avatar when you sign in with GitHub; nothing else.
             </li>
           </ul>
         </section>
@@ -180,9 +172,9 @@ export default function PrivacyPage() {
             7. Cookies
           </h2>
           <p>
-            We use a single session cookie set by Supabase Auth to keep you signed in. This cookie
-            is strictly necessary for the service to function and does not require consent under
-            GDPR or the ePrivacy Directive.
+            We use a session cookie to keep you signed in, plus short-lived cookies that protect the
+            GitHub sign-in flow against forgery. They are strictly necessary for the service to
+            function and do not require consent under GDPR or the ePrivacy Directive.
           </p>
           <p className="mt-2">
             We do not use analytics cookies, advertising cookies, or tracking pixels.

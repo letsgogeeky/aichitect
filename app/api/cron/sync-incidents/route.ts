@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
  * Schedule: hourly — see wrangler.jsonc triggers.crons.
  */
 
-import { createClient } from "@supabase/supabase-js";
+import { and, eq, isNull } from "drizzle-orm";
+import { getDb, schema } from "@/lib/db";
 
 // Atlassian Statuspage exposes /api/v2/incidents.json on every page.
 // Impact values: 'none' | 'minor' | 'major' | 'critical' (per Statuspage docs).
@@ -28,40 +29,19 @@ interface StatuspageResponse {
   incidents: StatuspageIncident[];
 }
 
-function getServiceClient() {
-  const url = process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_URL;
-  const key = process.env.POSTGRES_SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) {
-    console.error(
-      "[sync-incidents] Missing env: NEXT_PUBLIC_POSTGRES_SUPABASE_URL / POSTGRES_SUPABASE_SERVICE_ROLE_KEY"
-    );
-    return null;
-  }
-  return createClient(url, key);
-}
-
 const MAJOR_OR_WORSE = new Set(["major", "critical"]);
 
 export async function GET(request: Request) {
   const authHeader = request.headers.get("Authorization");
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const db = getServiceClient();
-  if (!db) return Response.json({ error: "DB unavailable" }, { status: 500 });
+  const db = getDb();
+  if (!db) return Response.json({ error: "D1 binding (DB) unavailable" }, { status: 500 });
+  const { toolIncidents: ti, toolEvents, toolStatusPages } = schema;
 
-  const { data: pages, error: pagesError } = await db
-    .from("tool_status_page")
-    .select("tool_id, url, kind, enabled")
-    .eq("enabled", true);
-
-  if (pagesError || !pages) {
-    return Response.json(
-      { error: `Failed to load status pages: ${pagesError?.message}` },
-      { status: 500 }
-    );
-  }
+  const pages = await db.select().from(toolStatusPages).where(eq(toolStatusPages.enabled, true));
 
   let inserted = 0;
   let updated = 0;
@@ -102,12 +82,10 @@ export async function GET(request: Request) {
         const url = inc.shortlink ?? `${page.url.replace(/\/$/, "")}/incidents/${inc.id}`;
 
         // Look up existing row to detect state transitions.
-        const { data: existing } = await db
-          .from("tool_incidents")
-          .select("id, ended_at, severity, status")
-          .eq("tool_id", page.tool_id)
-          .eq("external_id", inc.id)
-          .maybeSingle();
+        const [existing] = await db
+          .select({ id: ti.id, ended_at: ti.ended_at })
+          .from(ti)
+          .where(and(eq(ti.tool_id, page.tool_id), eq(ti.external_id, inc.id)));
 
         const payload = {
           tool_id: page.tool_id,
@@ -123,16 +101,12 @@ export async function GET(request: Request) {
         };
 
         if (!existing) {
-          const { error } = await db.from("tool_incidents").insert(payload);
-          if (error) {
-            errors.push(`${page.tool_id}/${inc.id}: insert ${error.message}`);
-            continue;
-          }
+          await db.insert(ti).values(payload);
           inserted++;
 
           // Fire incident_started only for major-or-worse, only when the incident is still ongoing.
           if (MAJOR_OR_WORSE.has(inc.impact) && !inc.resolved_at) {
-            await db.from("tool_events").insert({
+            await db.insert(toolEvents).values({
               tool_id: page.tool_id,
               type: "incident_started",
               old_hash: null,
@@ -148,11 +122,7 @@ export async function GET(request: Request) {
             eventsFired++;
           }
         } else {
-          const { error } = await db.from("tool_incidents").update(payload).eq("id", existing.id);
-          if (error) {
-            errors.push(`${page.tool_id}/${inc.id}: update ${error.message}`);
-            continue;
-          }
+          await db.update(ti).set(payload).where(eq(ti.id, existing.id));
           updated++;
 
           // Fire incident_resolved when ended_at transitions from null to a real timestamp.
@@ -160,7 +130,7 @@ export async function GET(request: Request) {
             const durationMin = Math.round(
               (new Date(inc.resolved_at).getTime() - new Date(started).getTime()) / 60_000
             );
-            await db.from("tool_events").insert({
+            await db.insert(toolEvents).values({
               tool_id: page.tool_id,
               type: "incident_resolved",
               old_hash: null,
@@ -190,28 +160,30 @@ export async function GET(request: Request) {
     // in the feed. Anything we still have marked ongoing that wasn't in this
     // fetch is reconciled as resolved so it doesn't stay "active" forever.
     const seenIds = new Set((body.incidents ?? []).map((inc) => inc.id));
-    const { data: ongoing } = await db
-      .from("tool_incidents")
-      .select("id, external_id, started_at, severity, title, scope, url")
-      .eq("tool_id", page.tool_id)
-      .is("ended_at", null);
+    const ongoing = await db
+      .select()
+      .from(ti)
+      .where(and(eq(ti.tool_id, page.tool_id), isNull(ti.ended_at)));
 
-    for (const row of ongoing ?? []) {
+    for (const row of ongoing) {
       if (seenIds.has(row.external_id)) continue;
 
       const now = new Date().toISOString();
-      const { error } = await db
-        .from("tool_incidents")
-        .update({ ended_at: now, status: "resolved", last_synced_at: now })
-        .eq("id", row.id);
-      if (error) {
-        errors.push(`${page.tool_id}/${row.external_id}: reconcile ${error.message}`);
+      try {
+        await db
+          .update(ti)
+          .set({ ended_at: now, status: "resolved", last_synced_at: now })
+          .where(eq(ti.id, row.id));
+      } catch (e) {
+        errors.push(
+          `${page.tool_id}/${row.external_id}: reconcile ${e instanceof Error ? e.message : String(e)}`
+        );
         continue;
       }
       reconciled++;
 
       if (MAJOR_OR_WORSE.has(row.severity)) {
-        await db.from("tool_events").insert({
+        await db.insert(toolEvents).values({
           tool_id: page.tool_id,
           type: "incident_resolved",
           old_hash: null,

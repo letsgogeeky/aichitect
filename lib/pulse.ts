@@ -1,4 +1,5 @@
-import { createClient } from "@supabase/supabase-js";
+import { and, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
+import { getDb, schema } from "@/lib/db";
 import toolsJson from "@/data/tools.json";
 import { CATEGORIES, getCategoryColor } from "@/lib/types";
 import type { CategoryId, Tool } from "@/lib/types";
@@ -18,7 +19,7 @@ export interface PulseToolRow {
 
 /**
  * Returns tools for a category ranked by health_score desc,
- * enriched with live data from Supabase (falls back to static JSON).
+ * enriched with live signals from D1 (falls back to the static catalog).
  */
 export async function getCategoryTools(categoryId: CategoryId): Promise<PulseToolRow[]> {
   const allTools = await getTools();
@@ -62,15 +63,6 @@ export interface CategoryMomentum {
   rising_count: number;
 }
 
-function getClient() {
-  const url = process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_URL;
-  const key =
-    process.env.POSTGRES_SUPABASE_SERVICE_ROLE_KEY ??
-    process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key);
-}
-
 function buildEmptyCategories(): CategoryMomentum[] {
   const tools = toolsJson as Tool[];
   return CATEGORIES.map((c) => ({
@@ -94,7 +86,7 @@ function buildEmptyCategories(): CategoryMomentum[] {
  * Safe to call directly from server components — no HTTP round-trip.
  */
 export async function getCategoryMomentum(): Promise<CategoryMomentum[]> {
-  const db = getClient();
+  const db = getDb();
   if (!db) return buildEmptyCategories();
 
   const tools = toolsJson as Tool[];
@@ -110,48 +102,57 @@ export async function getCategoryMomentum(): Promise<CategoryMomentum[]> {
 
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
-  const [latestResult, baselineResult, eventsResult] = await Promise.all([
+  const { toolSnapshots: snap, toolEvents: ev } = schema;
+  // Latest snapshot per tool via SQLite's bare-column-with-MAX rule (the
+  // health_score comes from the row holding MAX(recorded_at)). Filtering to
+  // tracked tools happens in JS: D1 caps bound parameters at 100 per query.
+  const latestPerTool = (until?: string) =>
     db
-      .from("tool_snapshots")
-      .select("tool_id, health_score")
-      .in("tool_id", trackedToolIds)
-      .order("recorded_at", { ascending: false }),
-    db
-      .from("tool_snapshots")
-      .select("tool_id, health_score")
-      .in("tool_id", trackedToolIds)
-      .lte("recorded_at", thirtyDaysAgo)
-      .order("recorded_at", { ascending: false }),
-    db
-      .from("tool_events")
-      .select("tool_id, type")
-      .in("tool_id", trackedToolIds)
-      .in("type", ["stale_transition", "archived_detected", "star_milestone"])
-      .gte("detected_at", thirtyDaysAgo),
-  ]);
+      .select({
+        tool_id: snap.tool_id,
+        health_score: snap.health_score,
+        recorded_at: sql<string>`max(${snap.recorded_at})`,
+      })
+      .from(snap)
+      .where(until ? lte(snap.recorded_at, until) : undefined)
+      .groupBy(snap.tool_id);
 
-  if (latestResult.error) return buildEmptyCategories();
-
-  // Most-recent snapshot per tool
-  const latestByTool = new Map<string, number | null>();
-  for (const row of latestResult.data ?? []) {
-    if (!latestByTool.has(row.tool_id))
-      latestByTool.set(row.tool_id, row.health_score as number | null);
+  let latestRows, baselineRows, eventRows;
+  try {
+    [latestRows, baselineRows, eventRows] = await Promise.all([
+      latestPerTool(),
+      latestPerTool(thirtyDaysAgo),
+      db
+        .select({ tool_id: ev.tool_id, type: ev.type })
+        .from(ev)
+        .where(
+          and(
+            inArray(ev.type, ["stale_transition", "archived_detected", "star_milestone"]),
+            gte(ev.detected_at, thirtyDaysAgo)
+          )
+        ),
+    ]);
+  } catch {
+    return buildEmptyCategories();
   }
 
-  // 30-day-ago baseline per tool
+  const tracked = new Set(trackedToolIds);
+  const latestByTool = new Map<string, number | null>();
+  for (const row of latestRows) {
+    if (tracked.has(row.tool_id)) latestByTool.set(row.tool_id, row.health_score);
+  }
   const baselineByTool = new Map<string, number | null>();
-  for (const row of baselineResult.data ?? []) {
-    if (!baselineByTool.has(row.tool_id))
-      baselineByTool.set(row.tool_id, row.health_score as number | null);
+  for (const row of baselineRows) {
+    if (tracked.has(row.tool_id)) baselineByTool.set(row.tool_id, row.health_score);
   }
 
   const atRiskByTool = new Set<string>();
   const risingByTool = new Set<string>();
-  for (const ev of eventsResult.data ?? []) {
-    if (ev.type === "stale_transition" || ev.type === "archived_detected")
-      atRiskByTool.add(ev.tool_id);
-    else if (ev.type === "star_milestone") risingByTool.add(ev.tool_id);
+  for (const e of eventRows) {
+    if (!tracked.has(e.tool_id)) continue;
+    if (e.type === "stale_transition" || e.type === "archived_detected")
+      atRiskByTool.add(e.tool_id);
+    else if (e.type === "star_milestone") risingByTool.add(e.tool_id);
   }
 
   const results: CategoryMomentum[] = CATEGORIES.map((catMeta) => {
@@ -234,19 +235,19 @@ export interface LatencyLeader {
 }
 
 export async function getLatencyLeaders(limit = 8): Promise<LatencyLeader[]> {
-  const db = getClient();
-  if (!db) return [];
-
-  const { data, error } = await db
-    .from("tools")
-    .select("id, name, category, ttft_p50_ms, output_tokens_per_second, provider")
-    .not("ttft_p50_ms", "is", null)
-    .gt("ttft_p50_ms", 0)
-    .order("ttft_p50_ms", { ascending: true })
-    .limit(limit);
-
-  if (error || !data) return [];
-  return data as LatencyLeader[];
+  const tools = await getTools();
+  return tools
+    .filter((t) => !t.archived && t.ttft_p50_ms != null && t.ttft_p50_ms > 0)
+    .sort((x, y) => x.ttft_p50_ms! - y.ttft_p50_ms!)
+    .slice(0, limit)
+    .map((t) => ({
+      id: t.id,
+      name: t.name,
+      category: t.category,
+      ttft_p50_ms: t.ttft_p50_ms!,
+      output_tokens_per_second: t.output_tokens_per_second ?? null,
+      provider: t.provider ?? null,
+    }));
 }
 
 // ── Active incidents ─────────────────────────────────────────────────────────
@@ -267,24 +268,34 @@ export interface ActiveIncident {
 }
 
 export async function getActiveIncidents(limit = 5): Promise<ActiveIncident[]> {
-  const db = getClient();
+  const db = getDb();
   if (!db) return [];
 
-  const { data, error } = await db
-    .from("tool_incidents")
-    .select("id, tool_id, title, severity, status, started_at, scope, url")
-    .is("ended_at", null)
-    .in("severity", ["minor", "major", "critical"])
-    .order("started_at", { ascending: false })
-    .limit(limit);
-
-  if (error || !data) return [];
+  const { toolIncidents: inc } = schema;
+  const rows = await db
+    .select({
+      id: inc.id,
+      tool_id: inc.tool_id,
+      title: inc.title,
+      severity: inc.severity,
+      status: inc.status,
+      started_at: inc.started_at,
+      scope: inc.scope,
+      url: inc.url,
+    })
+    .from(inc)
+    .where(and(isNull(inc.ended_at), inArray(inc.severity, ["minor", "major", "critical"])))
+    .orderBy(desc(inc.started_at))
+    .limit(limit)
+    .catch(() => []);
 
   // Enrich with tool name from static catalog (avoids a JOIN round-trip).
   const tools = toolsJson as Tool[];
   const nameById = new Map(tools.map((t) => [t.id, t.name]));
-  return data.map((row) => ({
-    ...(row as Omit<ActiveIncident, "tool_name">),
+  return rows.map((row) => ({
+    ...row,
+    severity: row.severity as ActiveIncident["severity"],
+    scope: row.scope ?? [],
     tool_name: nameById.get(row.tool_id) ?? row.tool_id,
   }));
 }
@@ -325,20 +336,28 @@ export function summarizeIncidents(incidents: ToolIncident[]): ReliabilitySummar
 }
 
 export async function getToolReliability(toolId: string): Promise<ReliabilitySummary | null> {
-  const db = getClient();
+  const db = getDb();
   if (!db) return null;
 
   const ninetyDaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
-  const { data, error } = await db
-    .from("tool_incidents")
-    .select("id, title, severity, started_at, ended_at, url")
-    .eq("tool_id", toolId)
-    .gte("started_at", ninetyDaysAgo)
-    .order("started_at", { ascending: false });
-
-  if (error || !data) return null;
-
-  return summarizeIncidents(data as ToolIncident[]);
+  const { toolIncidents: inc } = schema;
+  try {
+    const rows = await db
+      .select({
+        id: inc.id,
+        title: inc.title,
+        severity: inc.severity,
+        started_at: inc.started_at,
+        ended_at: inc.ended_at,
+        url: inc.url,
+      })
+      .from(inc)
+      .where(and(eq(inc.tool_id, toolId), gte(inc.started_at, ninetyDaysAgo)))
+      .orderBy(desc(inc.started_at));
+    return summarizeIncidents(rows as ToolIncident[]);
+  } catch {
+    return null;
+  }
 }
 
 export interface BenchmarkPoint {
@@ -351,17 +370,21 @@ export async function getToolBenchmarkHistory(
   toolId: string,
   limit = 12
 ): Promise<BenchmarkPoint[]> {
-  const db = getClient();
+  const db = getDb();
   if (!db) return [];
 
-  const { data, error } = await db
-    .from("tool_benchmark_history")
-    .select("recorded_at, ttft_p50_ms, output_tokens_per_second")
-    .eq("tool_id", toolId)
-    .order("recorded_at", { ascending: false })
-    .limit(limit);
-
-  if (error || !data) return [];
+  const { toolBenchmarkHistory: bh } = schema;
+  const rows = await db
+    .select({
+      recorded_at: bh.recorded_at,
+      ttft_p50_ms: bh.ttft_p50_ms,
+      output_tokens_per_second: bh.output_tokens_per_second,
+    })
+    .from(bh)
+    .where(eq(bh.tool_id, toolId))
+    .orderBy(desc(bh.recorded_at))
+    .limit(limit)
+    .catch(() => []);
   // Return chronological for a left-to-right sparkline.
-  return (data as BenchmarkPoint[]).reverse();
+  return rows.reverse();
 }

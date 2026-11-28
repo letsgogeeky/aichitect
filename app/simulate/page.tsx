@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { supabase } from "@/lib/db.server";
+import { getTools } from "@/lib/data/tools";
 import { pageMeta } from "@/lib/metadata";
 import type { Tool } from "@/lib/types";
 import type { SimulationInput, SimulationUseCase } from "@/lib/simulate";
@@ -45,15 +45,8 @@ export async function generateMetadata({
 export default async function SimulatePage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
 
-  if (!supabase) {
-    return <ErrorView message="Database is not configured — simulator requires Supabase." />;
-  }
-
-  const { data, error } = await supabase.from("tools").select("*").order("name");
-  if (error || !data) {
-    return <ErrorView message={`Failed to load tools: ${error?.message ?? "unknown"}`} />;
-  }
-  const tools = data as unknown as Tool[];
+  // Catalog prices overlaid with live benchmark prices (tool_signals).
+  const tools = await getTools();
 
   // If the URL has a complete simulation input, use it. Otherwise fall back to
   // defaults — but if `?s=` (Builder/Genome share) is present, slot-map those

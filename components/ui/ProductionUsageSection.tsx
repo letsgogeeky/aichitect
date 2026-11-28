@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useUser } from "@/hooks/useUser";
-import { createSupabaseBrowserClient } from "@/lib/db";
+import type { ProductionUsageSummary } from "@/lib/types";
 
 interface Props {
   stackId?: string;
@@ -15,63 +15,47 @@ export function ProductionUsageSection({ stackId, tools }: Props) {
   const [reported, setReported] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const query = stackId
+    ? `stack_id=${encodeURIComponent(stackId)}`
+    : tools?.length
+      ? `tools=${encodeURIComponent(tools.join(","))}`
+      : null;
+
+  function apply(summary: ProductionUsageSummary) {
+    setCount(summary.count);
+    setReported(summary.reported);
+  }
+
+  // Re-fetch when the viewer changes so `reported` reflects who is signed in.
   useEffect(() => {
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase || (!stackId && !tools?.length)) return;
+    if (!query) return;
     let cancelled = false;
-
-    let query = supabase.from("production_usage").select("user_id");
-    if (stackId) {
-      query = query.eq("stack_id", stackId);
-    } else if (tools?.length) {
-      query = query.contains("tools", tools);
-    }
-    query.then(({ data }) => {
-      if (cancelled) return;
-      setCount(data?.length ?? 0);
-      setReported(data?.some((r: { user_id: string }) => r.user_id === user?.id) ?? false);
-    });
-
+    fetch(`/api/production-usage?${query}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((summary: ProductionUsageSummary | null) => {
+        if (!cancelled && summary) apply(summary);
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [stackId, tools, user?.id]);
+  }, [query, user?.id]);
 
   async function toggle() {
     if (!user) {
       signIn();
       return;
     }
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
-
+    if (!query) return;
     setLoading(true);
-    if (reported) {
-      let q = supabase.from("production_usage").delete().eq("user_id", user.id);
-      if (stackId) q = q.eq("stack_id", stackId);
-      await q;
-    } else {
-      await supabase.from("production_usage").insert({
-        user_id: user.id,
-        github_username: user.user_metadata?.user_name ?? "",
-        avatar_url: user.user_metadata?.avatar_url ?? null,
-        stack_id: stackId ?? null,
-        tools: tools ?? [],
+    try {
+      const r = await fetch(`/api/production-usage?${query}`, {
+        method: reported ? "DELETE" : "POST",
       });
+      if (r.ok) apply(await r.json());
+    } finally {
+      setLoading(false);
     }
-
-    // Refetch after mutation
-    let query = supabase.from("production_usage").select("user_id");
-    if (stackId) {
-      query = query.eq("stack_id", stackId);
-    } else if (tools?.length) {
-      query = query.contains("tools", tools);
-    }
-    const { data } = await query;
-    setCount(data?.length ?? 0);
-    setReported(data?.some((r: { user_id: string }) => r.user_id === user.id) ?? false);
-
-    setLoading(false);
   }
 
   return (

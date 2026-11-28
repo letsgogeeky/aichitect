@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { getDb, runInBackground, schema } from "@/lib/db";
 
 interface McpEvent {
   tool: string;
@@ -13,10 +13,7 @@ interface McpEvent {
  * break a tool response.
  */
 export function logMcpEvent(event: McpEvent): void {
-  const url = process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_URL;
-  const serviceKey = process.env.POSTGRES_SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) return;
-
-  const client = createClient(url, serviceKey);
-  void client.from("mcp_events").insert(event);
+  const db = getDb();
+  if (!db) return;
+  runInBackground("mcp-log", db.insert(schema.mcpEvents).values(event));
 }

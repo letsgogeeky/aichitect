@@ -1,59 +1,55 @@
-import { unstable_cache } from "next/cache";
-import { supabase } from "@/lib/db.server";
+import { and, desc, eq, isNotNull, lte } from "drizzle-orm";
+import { getDb, schema } from "@/lib/db";
 import type { Tool } from "@/lib/types";
 import toolsJson from "@/data/tools.json";
-import { hydrateTool, hydrateTools } from "./hydrateLifecycle";
+import { applySignals } from "./signals";
 
-const fallback = toolsJson as Tool[];
+const catalog = toolsJson as Tool[];
 
-const _getTools = unstable_cache(
-  async (): Promise<Tool[]> => {
-    if (!supabase) return fallback;
-    const { data, error } = await supabase.from("tools").select("*").order("name");
-    if (error || !data?.length) return fallback;
-    // PR 8: hydrate JSON-only lifecycle metadata (scope, lifecycle_phases,
-    // archived) onto DB rows. Without this, every consumer iterating
-    // tool.lifecycle_phases would crash on TypeError. See
-    // lib/data/hydrateLifecycle.ts for the precedence rules.
-    return hydrateTools(data as unknown as Tool[], fallback);
-  },
-  ["tools-all"],
-  { revalidate: 3600, tags: ["tools"] }
-);
-
+/** Catalog tools with live signals (stars, health, benchmarks) overlaid. */
 export async function getTools(): Promise<Tool[]> {
-  return _getTools();
+  const db = getDb();
+  if (!db) return catalog;
+  try {
+    return applySignals(catalog, await db.select().from(schema.toolSignals));
+  } catch (err) {
+    console.error("[getTools] signals read failed, serving catalog only:", err);
+    return catalog;
+  }
 }
 
 export async function getToolById(id: string): Promise<Tool | null> {
-  if (!supabase) return fallback.find((t) => t.id === id) ?? null;
-  const { data, error } = await supabase.from("tools").select("*").eq("id", id).maybeSingle();
-  if (error || !data) return fallback.find((t) => t.id === id) ?? null;
-  // PR 8: same hydration as getTools — single tool fetch path.
-  return hydrateTool(data as unknown as Tool, new Map(fallback.map((t) => [t.id, t])));
+  const tool = catalog.find((t) => t.id === id);
+  if (!tool) return null;
+  const db = getDb();
+  if (!db) return tool;
+  try {
+    const rows = await db
+      .select()
+      .from(schema.toolSignals)
+      .where(eq(schema.toolSignals.tool_id, id));
+    return applySignals([tool], rows)[0];
+  } catch {
+    return tool;
+  }
 }
 
-export interface ToolEvent {
-  id: string;
-  tool_id: string;
-  type: string;
-  detected_at: string;
-  old_hash: string | null;
-  new_hash: string | null;
-  metadata: Record<string, unknown>;
-}
+export type ToolEvent = typeof schema.toolEvents.$inferSelect;
 
 export async function getToolEvents(toolId: string, type?: string): Promise<ToolEvent[]> {
-  if (!supabase) return [];
-  let query = supabase
-    .from("tool_events")
-    .select("*")
-    .eq("tool_id", toolId)
-    .order("detected_at", { ascending: false });
-  if (type) query = query.eq("type", type);
-  const { data, error } = await query;
-  if (error || !data) return [];
-  return data as ToolEvent[];
+  const db = getDb();
+  if (!db) return [];
+  const { toolEvents } = schema;
+  const rows = await db
+    .select()
+    .from(toolEvents)
+    .where(
+      type
+        ? and(eq(toolEvents.tool_id, toolId), eq(toolEvents.type, type))
+        : eq(toolEvents.tool_id, toolId)
+    )
+    .orderBy(desc(toolEvents.detected_at));
+  return rows;
 }
 
 export interface ToolHealthDetails {
@@ -67,52 +63,75 @@ export interface ToolTrajectoryPoint {
 }
 
 export async function getToolTrajectory(toolId: string, limit = 6): Promise<ToolTrajectoryPoint[]> {
-  if (!supabase) return [];
-  const { data, error } = await supabase
-    .from("tool_snapshots")
-    .select("recorded_at, health_score")
-    .eq("tool_id", toolId)
-    .not("health_score", "is", null)
-    .order("recorded_at", { ascending: false })
+  const db = getDb();
+  if (!db) return [];
+  const { toolSnapshots } = schema;
+  const rows = await db
+    .select({ recorded_at: toolSnapshots.recorded_at, health_score: toolSnapshots.health_score })
+    .from(toolSnapshots)
+    .where(and(eq(toolSnapshots.tool_id, toolId), isNotNull(toolSnapshots.health_score)))
+    .orderBy(desc(toolSnapshots.recorded_at))
     .limit(limit);
-  if (error || !data) return [];
-  // Return in chronological order (oldest first) for sparkline rendering
-  return (data as ToolTrajectoryPoint[]).reverse();
+  // Chronological order (oldest first) for sparkline rendering
+  return rows.map((r) => ({ recorded_at: r.recorded_at, health_score: r.health_score! })).reverse();
 }
 
 export async function getToolHealthDetails(
   toolId: string,
   currentStars: number | null
 ): Promise<ToolHealthDetails> {
-  if (!supabase) return { starDelta: null, lastCommitAt: null };
-
+  const db = getDb();
+  if (!db) return { starDelta: null, lastCommitAt: null };
+  const { toolSnapshots } = schema;
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
-  const [latestResult, historicalResult] = await Promise.all([
-    supabase
-      .from("tool_snapshots")
-      .select("stars, last_commit_at")
-      .eq("tool_id", toolId)
-      .order("recorded_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    supabase
-      .from("tool_snapshots")
-      .select("stars")
-      .eq("tool_id", toolId)
-      .lte("recorded_at", thirtyDaysAgo)
-      .order("recorded_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
+  const [latest, historical] = await Promise.all([
+    db
+      .select({ last_commit_at: toolSnapshots.last_commit_at })
+      .from(toolSnapshots)
+      .where(eq(toolSnapshots.tool_id, toolId))
+      .orderBy(desc(toolSnapshots.recorded_at))
+      .limit(1),
+    db
+      .select({ stars: toolSnapshots.stars })
+      .from(toolSnapshots)
+      .where(and(eq(toolSnapshots.tool_id, toolId), lte(toolSnapshots.recorded_at, thirtyDaysAgo)))
+      .orderBy(desc(toolSnapshots.recorded_at))
+      .limit(1),
   ]);
 
-  const starDelta =
-    currentStars != null && historicalResult.data?.stars != null
-      ? currentStars - historicalResult.data.stars
-      : null;
-
+  const oldStars = historical[0]?.stars;
   return {
-    starDelta,
-    lastCommitAt: latestResult.data?.last_commit_at ?? null,
+    starDelta: currentStars != null && oldStars != null ? currentStars - oldStars : null,
+    lastCommitAt: latest[0]?.last_commit_at ?? null,
   };
+}
+
+const catalogById = new Map(catalog.map((t) => [t.id, t]));
+
+/** Name/category lookup for joining runtime rows (events, usage) to the catalog. */
+export function catalogTool(id: string): Tool | undefined {
+  return catalogById.get(id);
+}
+
+export interface EventDetail extends ToolEvent {
+  tool_name: string;
+  tool_category: Tool["category"];
+}
+
+/** One event joined to its catalog tool, or null if either is missing. */
+export async function getEventById(eventId: string): Promise<EventDetail | null> {
+  const db = getDb();
+  if (!db) return null;
+  try {
+    const [row] = await db
+      .select()
+      .from(schema.toolEvents)
+      .where(eq(schema.toolEvents.id, eventId));
+    const tool = row && catalogTool(row.tool_id);
+    if (!row || !tool) return null;
+    return { ...row, tool_name: tool.name, tool_category: tool.category };
+  } catch {
+    return null;
+  }
 }

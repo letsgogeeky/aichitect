@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useUser } from "@/hooks/useUser";
-import { createSupabaseBrowserClient } from "@/lib/db";
+import type { ToolUsageSummary } from "@/lib/types";
 
 interface Props {
   toolId: string;
@@ -29,19 +29,20 @@ export function ToolUsageButton({ toolId, color, compact = false }: Props) {
     return () => document.removeEventListener("mousedown", handleOutside);
   }, [tooltipOpen]);
 
+  function apply(summary: ToolUsageSummary) {
+    setCount(summary.count);
+    setUsed(summary.used);
+  }
+
+  // Re-fetch when the viewer changes so `used` reflects who is signed in.
   useEffect(() => {
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
     let cancelled = false;
-    supabase
-      .from("tool_usage")
-      .select("user_id")
-      .eq("tool_id", toolId)
-      .then(({ data }) => {
-        if (cancelled) return;
-        setCount(data?.length ?? 0);
-        setUsed(data?.some((r: { user_id: string }) => r.user_id === user?.id) ?? false);
-      });
+    fetch(`/api/tools/${toolId}/usage`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((summary: ToolUsageSummary | null) => {
+        if (!cancelled && summary) apply(summary);
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -52,25 +53,13 @@ export function ToolUsageButton({ toolId, color, compact = false }: Props) {
       setTooltipOpen(true);
       return;
     }
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
-
     setLoading(true);
-    if (used) {
-      await supabase.from("tool_usage").delete().eq("user_id", user.id).eq("tool_id", toolId);
-    } else {
-      await supabase.from("tool_usage").insert({
-        user_id: user.id,
-        github_username: user.user_metadata?.user_name ?? "",
-        avatar_url: user.user_metadata?.avatar_url ?? null,
-        tool_id: toolId,
-      });
+    try {
+      const r = await fetch(`/api/tools/${toolId}/usage`, { method: used ? "DELETE" : "POST" });
+      if (r.ok) apply(await r.json());
+    } finally {
+      setLoading(false);
     }
-
-    const { data } = await supabase.from("tool_usage").select("user_id").eq("tool_id", toolId);
-    setCount(data?.length ?? 0);
-    setUsed(data?.some((r: { user_id: string }) => r.user_id === user.id) ?? false);
-    setLoading(false);
   }
 
   if (compact) {

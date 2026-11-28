@@ -10,14 +10,14 @@
 
 **Live on Cloudflare Workers** (`aichitect-web`) via OpenNext as of 2026-10-02 — tracked in Linear [AIC-182], same playbook proven on Thoth (2026-09-23) and Sopdet (2026-09-29). `aichitect.dev`, `www.aichitect.dev`, and `aichitect-staging.aichitect.dev` all serve the Worker. Vercel's deployment was already down (`402 DEPLOYMENT_DISABLED`) by the time of the cutover, so this fixed an outage rather than disrupting live traffic.
 
-- **Deploy**: `make deploy` → `scripts/deploy.sh`, run on the **host**, not Docker (OpenNext bakes absolute build paths into the bundle; workerd needs the host's native build). Manual by choice, like Thoth and Sopdet. `next build` inlines the `NEXT_PUBLIC_POSTGRES_SUPABASE_*` values from `.env.local`; runtime secrets are Worker secrets (`wrangler secret put`).
+- **Deploy**: `make deploy` → `scripts/deploy.sh`, run on the **host**, not Docker (OpenNext bakes absolute build paths into the bundle; workerd needs the host's native build). Manual by choice, like Thoth. It applies pending D1 migrations (`wrangler d1 migrations apply aichitect --remote`) right before `wrangler deploy`. Runtime secrets are Worker secrets (`wrangler secret put`).
 - **Analytics**: `@vercel/analytics` / `speed-insights` removed (they only report through Vercel). PostHog stays; Cloudflare Web Analytics is enabled per hostname in the Cloudflare dashboard (automatic setup, no code).
-- **Database**: staying on **Supabase** entirely — verified empirically that its REST API (PostgREST) works fine from workerd, unlike Thoth/Sopdet which hit a raw-Postgres-TCP incompatibility and had to move to PlanetScale. This app never makes a direct Postgres connection at runtime, so that problem doesn't apply here. No database migration happened or is needed.
+- **Database**: **Cloudflare D1** (`aichitect`, binding `DB`) via Drizzle, since 2026-11-28. The Supabase project the app originally used was provisioned through Vercel's marketplace integration and disappeared with the Vercel projects, taking the event history and user data with it (no backup existed). D1 holds runtime data only — the catalog stays in `data/*.json`. See "Database (D1)" below.
 - **Crons**: `worker.ts` provides a custom `scheduled()` handler (via a self-referencing `SELF` service binding) dispatching to the same `/api/cron/*` routes Vercel Cron used to hit — `@opennextjs/cloudflare` exports no `scheduled()` of its own, so `wrangler.jsonc`'s `triggers.crons` would otherwise silently no-op. All 3 crons (sync-health, sync-benchmarks, sync-incidents) verified firing correctly post-cutover.
 - **`export const runtime = "edge"` was removed from every OG/badge route** — OpenNext-Cloudflare runs everything in a single Workers runtime; the Vercel edge/node split doesn't apply the same way. See "Edge runtime & SSR rules" below, which is being revised accordingly.
 - **`GITHUB_TOKEN` deliberately deferred** (Ramy's call, 2026-10-02) — not set as a Worker secret. `sync-health` runs unauthenticated (60 req/hr) and effectively processes nothing until this is set. Needs a GitHub PAT with read-only/public-repo scope.
 - **Two pre-existing bugs found in `sync-incidents`, unrelated to this migration** (would fail identically on Vercel): some Cohere incidents have a null `shortlink`, which violates `tool_incidents.url`'s NOT NULL constraint; Replicate's configured status-page URL now returns HTML instead of JSON (stale URL, needs updating in whatever table configures `status_pages`).
-- GitHub OAuth continues working unchanged post-cutover — Supabase's Redirect URLs allowlist is keyed to the domain (`aichitect.dev`), not the hosting platform, so the existing entry from the Vercel era still applies. The staging subdomain is a separate, lower-priority gap (OAuth doesn't work there — `https://aichitect-staging.aichitect.dev/**` was never added to Supabase's allowlist — a dashboard change, not code).
+- **Auth**: Auth.js (next-auth v5) with the GitHub provider and JWT sessions — `auth.ts` at the root. Needs `AUTH_SECRET`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` as Worker secrets; the GitHub OAuth App's callback is `https://aichitect.dev/api/auth/callback/github`.
 - `terraform/` — own directory and state, not shared with Thoth's or Sopdet's.
 
 ## Engineering philosophy
@@ -37,25 +37,25 @@ The exception: once we have production data that can't be migrated cheaply, or a
 
 ### Make targets
 
-| Command                  | When to use                                                                               |
-| ------------------------ | ----------------------------------------------------------------------------------------- |
-| `make run`               | Start dev server (applies local migrations + seeds, then tails logs)                      |
-| `make down`              | Stop and remove containers                                                                |
-| `make rebuild`           | After adding packages to `package.json` — full reinstall + rebuild                        |
-| `make restart`           | Restart containers without rebuilding                                                     |
-| `make shell`             | Open a shell inside the running container                                                 |
-| `make logs`              | Tail logs without restarting                                                              |
-| `make typecheck`         | Run `tsc --noEmit` inside the container                                                   |
-| `make lint`              | Run ESLint                                                                                |
-| `make format`            | Run Prettier                                                                              |
-| `make test`              | Run Vitest test suite                                                                     |
-| `make check`             | Run lint + typecheck + test in one shot                                                   |
-| `make sync-counts`       | After modifying data files — syncs tool/stack/relationship counts in README and CLAUDE.md |
-| `make seed-validate`     | Validate JSON data integrity without a DB connection                                      |
-| `make db-push-local`     | Apply pending migrations to local Postgres                                                |
-| `make db-push`           | Promote verified migrations to remote Supabase                                            |
-| `make db-migrate name=X` | Scaffold a new migration file                                                             |
-| `make db-reset-local`    | Wipe and re-apply all migrations locally (destructive)                                    |
+| Command                   | When to use                                                                               |
+| ------------------------- | ----------------------------------------------------------------------------------------- |
+| `make run`                | Start dev server (applies local migrations + seeds, then tails logs)                      |
+| `make down`               | Stop and remove containers                                                                |
+| `make rebuild`            | After adding packages to `package.json` — full reinstall + rebuild                        |
+| `make restart`            | Restart containers without rebuilding                                                     |
+| `make shell`              | Open a shell inside the running container                                                 |
+| `make logs`               | Tail logs without restarting                                                              |
+| `make typecheck`          | Run `tsc --noEmit` inside the container                                                   |
+| `make lint`               | Run ESLint                                                                                |
+| `make format`             | Run Prettier                                                                              |
+| `make test`               | Run Vitest test suite                                                                     |
+| `make check`              | Run lint + typecheck + test in one shot                                                   |
+| `make sync-counts`        | After modifying data files — syncs tool/stack/relationship counts in README and CLAUDE.md |
+| `make seed-validate`      | Validate data/\*.json integrity (orphans, scope, lifecycle)                               |
+| `make db-generate name=X` | Generate a D1 migration from `lib/db/schema.ts`                                           |
+| `make db-migrate-local`   | Apply pending migrations to the local D1 (`.wrangler/state`)                              |
+| `make db-migrate`         | Apply pending migrations to production D1 (host, needs wrangler auth)                     |
+| `make db-reset-local`     | Wipe the local D1 and re-apply all migrations (destructive, local only)                   |
 
 ## Git & PR workflow
 
@@ -138,13 +138,11 @@ app/
   badge/
     route.ts                        → GET /badge?s=cursor,langgraph → shields.io-style SVG
     tool/[toolId]/route.ts          → GET /badge/tool/:id → per-tool badge
-  auth/
-    callback/route.ts               → GitHub OAuth callback handler (Supabase Auth)
 hooks/
   useComparisonMode.ts  → selectedTool, compareMode, comparisonTools, URL sync for ExploreGraph
   useBuilderState.ts    → all URL-backed state for the Builder (selected tools, compare A/B, collapsed slots)
   useIsMobile.ts        → responsive breakpoint detection
-  useUser.ts            → Supabase Auth session + profile state
+  useUser.ts            → Auth.js session (SessionUser) + saved stacks
 components/
   graph/
     ExploreGraph.tsx    → main graph view; viewMode: "grid" | "layers" | "3d"; uses useComparisonMode
@@ -188,7 +186,7 @@ lib/
   health.ts             → health score computation from GitHub signals
   github.ts             → GitHub API client (stars, last commit, archive status)
   quizScoring.ts        → quiz → stack scoring
-  db.ts                 → Supabase client (server + browser)
+  db/schema.ts          → D1 schema (Drizzle); db/index.ts → getDb() / runInBackground()
   data-loaders.ts       → typed loaders for JSON data files
   metadata.ts           → per-route metadata helpers
   format.ts             → shared formatting utilities
@@ -198,9 +196,7 @@ lib/
     tools.ts · stacks.ts · relationships.ts · slots.ts · counts.ts
 scripts/
   sync-counts.mjs       → patches TOOL_COUNT / STACK_COUNT / RELATIONSHIP_COUNT in README.md + CLAUDE.md
-  seed-db.ts            → seed remote Supabase
-  seed-db-local.ts      → seed local Docker Postgres
-  seed-data.ts          → shared seed data logic
+  validate-data.ts      → data/*.json integrity checks (make seed-validate)
 public/
   favicon.svg           → same 3-node graph design as Logo
   llms.txt              → LLM crawler optimization
@@ -245,7 +241,7 @@ Pricing is "contact sales", per-org negotiation, or invite-only. There is no pub
 - Commercial with published per-unit pricing → add `cost_model` (see `CostModel` in `lib/types.ts`)
 - Commercial enterprise-only → omit `cost_model`
 
-**When pricing changes:** update `pricing` and/or `cost_model` in `tools.json` + reseed. The nightly cron hashes both fields together, so any change to either automatically fires a `pricing_change` event on the next run.
+**When pricing changes:** update `pricing` and/or `cost_model` in `tools.json` and deploy. The nightly cron hashes both fields together, so any change to either automatically fires a `pricing_change` event on the next run.
 
 ### relationships.json constraints
 
@@ -269,7 +265,7 @@ Pricing is "contact sales", per-org negotiation, or invite-only. There is no pub
 - `app/stacks/opengraph-image.tsx` — stacks OG image
 - `app/explore/og/route.tsx`, `app/stacks/og/route.tsx`, `app/builder/og/route.tsx`, `app/genome/og/route.tsx` — route-level OG handlers
 
-Previously: no `require()`, no Node built-ins, no Supabase server client (edge-compatible client only). All of these were verified working end-to-end against the deployed Worker during the migration (staging smoke tests), so whatever the real constraint set turns out to be, the current code already satisfies it — this note is about keeping the documentation honest, not a sign anything is currently broken.
+Previously: no `require()`, no Node built-ins, no server-only DB client (edge-compatible clients only). All of these were verified working end-to-end against the deployed Worker during the migration (staging smoke tests), so whatever the real constraint set turns out to be, the current code already satisfies it — this note is about keeping the documentation honest, not a sign anything is currently broken.
 
 **Heavy browser libs that break SSR** must be lazily imported:
 
@@ -295,19 +291,23 @@ When not to add tests:
 - React components (no component tests currently; don't add a testing library for them without discussion)
 - One-off scripts in `scripts/`
 
-## Database & Supabase migrations
+## Database (D1)
 
-Migrations live in `supabase/migrations/`. Always scaffold new migrations with `make db-migrate name=<snake_case_name>`.
+`lib/db/schema.ts` is the schema; `drizzle/` holds the SQL migrations; wrangler applies them. The catalog (tools, stacks, slots, relationships) is **never** stored in D1 — it ships as JSON. D1 holds what changes at runtime: `tool_signals` (cron-computed stars/health/benchmarks, overlaid onto the JSON by `lib/data/signals.ts`), snapshots, events, incidents, pricing/benchmark history, users (profiles, saved stacks, usage) and operational tables.
 
-Workflow for any schema change:
+- Access it with `getDb()` from `@/lib/db` — returns null outside a Cloudflare context (tests, build-time prerender), so every caller must handle "no DB" (catalog reads fall back to JSON, signal/user reads return empty).
+- Column property names are snake_case to match the API shapes in `lib/types.ts` — rows serialize straight through, no mapping layer.
+- D1 caps bound parameters at **100 per query**: never `inArray()` over the whole catalog; aggregate in SQL (`GROUP BY`) or filter in JS.
+- Fire-and-forget writes go through `runInBackground()` so the Worker keeps them alive past the response.
 
-1. `make db-migrate name=add_foo_column` — creates a timestamped migration file
-2. Edit the generated SQL
-3. `make db-push-local` — apply to local Postgres, verify `make run` still works
-4. `make db-push` — promote to remote Supabase when satisfied
-5. If you add a new column visible to the app, update the `Tool` / `Stack` interface in `lib/types.ts` and re-run `make typecheck`
+Workflow for a schema change:
 
-Never edit migration files that have already been pushed to the remote — scaffold a new one instead.
+1. Edit `lib/db/schema.ts`
+2. `make db-generate name=add_foo_column` — writes `drizzle/NNNN_add_foo_column.sql`
+3. `make db-migrate-local` — apply to the local D1, verify `make run` still works
+4. Deploy — `scripts/deploy.sh` applies pending migrations to production first (or run `make db-migrate` by hand)
+
+Never edit a migration that has already been applied remotely — generate a new one.
 
 ### Component responsibility rules
 
@@ -385,31 +385,28 @@ Builder selections are URL-encoded as `?s=tool-id-1,tool-id-2,...`
 
 ## Authentication
 
-Auth is handled by **Supabase Auth with GitHub OAuth**. No username/password login.
+Auth is handled by **Auth.js (next-auth v5) with GitHub OAuth** and stateless JWT sessions. No username/password login.
 
-- `app/auth/callback/route.ts` — OAuth callback; exchanges the code for a session and redirects
-- `hooks/useUser.ts` — session + profile state available client-side
-- `lib/db.ts` — exports both the browser client (`createBrowserClient`) and server client (`createServerClient`)
-- GitHub OAuth credentials are configured in the Supabase dashboard, not as env vars
-- `Profile` type in `lib/types.ts` — mirrors `public.profiles` table (id, github_id, github_username, avatar_url)
+- `auth.ts` — config; on sign-in upserts the `profiles` row keyed by GitHub's numeric id and puts `id`, `githubUsername`, `avatarUrl` on the session
+- `app/api/auth/[...nextauth]/route.ts` — Auth.js handlers (callback: `/api/auth/callback/github`)
+- `lib/session.ts` — `getSessionUserId()` for Route Handlers
+- `hooks/useUser.ts` — client-side `SessionUser` + saved stacks; `SessionProvider` wraps the app in `app/layout.tsx`
+- Browser code never touches the database — it calls `/api/*` routes
 
 ## Environment variables
 
 See `.env.example` at the project root. Never commit real secrets.
 
-| Variable                                 | Required         | Purpose                                                         |
-| ---------------------------------------- | ---------------- | --------------------------------------------------------------- |
-| `NEXT_PUBLIC_POSTGRES_SUPABASE_URL`      | Yes              | Supabase project URL                                            |
-| `NEXT_PUBLIC_POSTGRES_SUPABASE_ANON_KEY` | Yes              | Supabase anon key (public)                                      |
-| `POSTGRES_SUPABASE_SERVICE_ROLE_KEY`     | Yes (server)     | Supabase service role key — never expose to client              |
-| `DATABASE_URL`                           | Yes (local)      | Local Docker Postgres connection string                         |
-| `POSTGRES_URL_NON_POOLING`               | Yes (migrations) | Direct connection for Supabase CLI / migrations                 |
-| `GITHUB_TOKEN`                           | Yes              | GitHub API token for nightly health sync                        |
-| `CRON_SECRET`                            | Yes              | Bearer token `worker.ts`'s `scheduled()` sends to `/api/cron/*` |
-| `GOOGLE_AI_API_KEY`                      | Yes              | Google AI key for `/api/roast` and `/api/challenge`             |
-| `NEXT_PUBLIC_SITE_URL`                   | Optional         | Overrides `aichitect.dev` for metadata/OG URLs                  |
+| Variable                                | Required | Purpose                                                         |
+| --------------------------------------- | -------- | --------------------------------------------------------------- |
+| `AUTH_SECRET`                           | Yes      | Signs Auth.js session JWTs                                      |
+| `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | Yes      | GitHub OAuth App credentials for sign-in                        |
+| `GITHUB_TOKEN`                          | Yes      | GitHub API token for nightly health sync                        |
+| `CRON_SECRET`                           | Yes      | Bearer token `worker.ts`'s `scheduled()` sends to `/api/cron/*` |
+| `GOOGLE_AI_API_KEY`                     | Yes      | Google AI key for `/api/roast` and `/api/challenge`             |
+| `NEXT_PUBLIC_SITE_URL`                  | Optional | Overrides `aichitect.dev` for metadata/OG URLs                  |
 
-The app falls back to static JSON data gracefully when Supabase env vars are absent (local dev without DB).
+The database is the `DB` binding, not an env var. Without a Cloudflare context (tests, scripts) `getDb()` returns null and the app serves the JSON catalog only.
 
 ## Linear workflow
 

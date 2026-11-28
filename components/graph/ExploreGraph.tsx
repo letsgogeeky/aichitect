@@ -5,7 +5,6 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useComparisonMode } from "@/hooks/useComparisonMode";
 import { useUser } from "@/hooks/useUser";
-import { createSupabaseBrowserClient } from "@/lib/db";
 import dynamic from "next/dynamic";
 import ReactFlow, {
   Background,
@@ -390,15 +389,12 @@ export default function ExploreGraph({
       setMyToolIds(new Set());
       return;
     }
-    const db = createSupabaseBrowserClient();
-    if (!db) return;
-    void db
-      .from("tool_usage")
-      .select("tool_id")
-      .eq("user_id", user.id)
-      .then(({ data }) => {
-        if (data) setMyToolIds(new Set(data.map((row: { tool_id: string }) => row.tool_id)));
-      });
+    fetch("/api/me/tools")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((ids: string[] | null) => {
+        if (ids) setMyToolIds(new Set(ids));
+      })
+      .catch(() => {});
   }, [user]);
 
   // Stack filters — read initial values from URL

@@ -22,7 +22,6 @@ import {
   IconSimulator,
 } from "@/components/icons";
 import { useUser } from "@/hooks/useUser";
-import { createSupabaseBrowserClient } from "@/lib/db";
 import { usePostHog } from "posthog-js/react";
 
 const VIEWS = [
@@ -92,15 +91,14 @@ export default function Navbar({ counts }: { counts?: Counts }) {
   const { user, loading: userLoading, signIn, signOut } = useUser();
   const ph = usePostHog();
 
-  const username = user?.user_metadata?.user_name as string | undefined;
+  const username = user?.githubUsername;
 
   useEffect(() => {
     if (!ph) return;
     if (user) {
       ph.identify(user.id, {
-        github_username: user.user_metadata?.user_name as string | undefined,
-        avatar_url: user.user_metadata?.avatar_url as string | undefined,
-        email: user.email,
+        github_username: user.githubUsername,
+        avatar_url: user.avatarUrl ?? undefined,
       });
     } else {
       ph.reset();
@@ -109,16 +107,13 @@ export default function Navbar({ counts }: { counts?: Counts }) {
 
   useEffect(() => {
     if (!user?.id) return;
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
     let cancelled = false;
-    supabase
-      .from("tool_usage")
-      .select("tool_id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .then(({ count }) => {
-        if (!cancelled) setUserToolCount(count ?? 0);
-      });
+    fetch("/api/me/tools")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((ids: string[]) => {
+        if (!cancelled) setUserToolCount(ids.length);
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -335,10 +330,10 @@ export default function Navbar({ counts }: { counts?: Counts }) {
                 }}
                 title="My profile"
               >
-                {user.user_metadata?.avatar_url && (
+                {user.avatarUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={user.user_metadata.avatar_url}
+                    src={user.avatarUrl}
                     alt={username}
                     width={22}
                     height={22}
@@ -503,10 +498,10 @@ export default function Navbar({ counts }: { counts?: Counts }) {
                   display: "flex",
                 }}
               >
-                {user.user_metadata?.avatar_url && (
+                {user.avatarUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={user.user_metadata.avatar_url}
+                    src={user.avatarUrl}
                     alt={username}
                     width={20}
                     height={20}

@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { getSessionUserId } from "@/lib/session";
 import { generateRoast, type RoastInput, type RoastOutput } from "@/lib/ai/roast";
 import { buildAICacheKey, getAICachedResponse, setAICachedResponse } from "@/lib/ai/cache";
 
@@ -8,26 +7,9 @@ export const dynamic = "force-dynamic";
 
 const MAX_TOOLS = 20;
 
-async function getUser() {
-  const url = process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_POSTGRES_SUPABASE_ANON_KEY;
-  if (!url || !anon) return null;
-  const cookieStore = await cookies();
-  const supabase = createServerClient(url, anon, {
-    cookies: {
-      getAll: () => cookieStore.getAll(),
-      setAll: () => {},
-    },
-  });
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user;
-}
-
 export async function POST(request: Request) {
-  const user = await getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const userId = await getSessionUserId();
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   let body: RoastInput & { regenerate?: boolean };
   try {
@@ -55,7 +37,7 @@ export async function POST(request: Request) {
 
   try {
     const result = await generateRoast(body);
-    void setAICachedResponse(cacheKey, result);
+    setAICachedResponse(cacheKey, result);
     return NextResponse.json(result);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
